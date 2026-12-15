@@ -29,10 +29,11 @@ export interface ChatMessage {
   id: number;
   from: "ai" | "user";
   text: string;
-  kind?: "tip" | "step" | "mistake" | "answer" | "info";
+  kind?: "tip" | "step" | "mistake" | "answer" | "info" | "memory";
   feedbackId?: string;
 }
 let chatId = 0;
+const STUDENT_KEY = "labscribe.student";
 
 export function useLab(health: Health | null) {
   const interval = (health?.scribe.interval ?? 3) * 1000;
@@ -70,6 +71,12 @@ export function useLab(health: Health | null) {
     const msgs: Omit<ChatMessage, "id">[] = [];
     for (const e of evs) {
       if (e.type === "mistake" || e.type === "possible_skip") msgs.push({ from: "ai", text: e.voice, kind: "mistake", feedbackId: e.feedback_id });
+      // memory heads-up: what LabScribe remembered (Cognee) + the remembered sentence that caused it
+      if (e.type === "heads_up") {
+        const why = (e.memory ?? []).map((m) => `\n• ${m}`).join("");
+        msgs.push({ from: "ai", kind: "memory",
+          text: `🧠 ${e.voice}${why ? `\nFrom memory:${why}` : ""}${e.safety ? `\n${e.safety}` : ""}` });
+      }
     }
     const offer = evs.find((e) => e.type === "confused_offer");
     if (offer) setTimeout(() => setS((x) => ({ ...x, confusedOffer: offer.step ?? null })), 0);
@@ -176,16 +183,23 @@ export function useLab(health: Health | null) {
 
   const startSession = useCallback(async (procedureId: string) => {
     unlockAudio();
+    // who is doing the lab: LabScribe remembers each student's mistakes across sessions (Cognee)
+    const entered = window.prompt("Student name (LabScribe remembers your past mistakes):",
+      localStorage.getItem(STUDENT_KEY) ?? "");
+    if (entered === null) return;   // Cancel = don't start
+    const student = entered.trim();
+    localStorage.setItem(STUDENT_KEY, student);
     setS((x) => ({ ...x, error: null }));
     // camera permission FIRST: the session clock and the spoken intro only start once the camera prompt is answered
     // (if it's denied the session still starts - mock mode and Mark done work without a camera)
     if (!streamRef.current) await startCamera();
     try {
-      const sess = await post<LabSession>("/api/sessions", { procedure_id: procedureId });
+      const sess = await post<LabSession>("/api/sessions", { procedure_id: procedureId, student });
       sessionRef.current = sess;
       if (sess.focus_terms) setFocusTerms(sess.focus_terms.action, sess.focus_terms.objects);
       const first = sess.procedure.steps[0];
-      const hello = first ? `Let's start ${sess.procedure.title}. Step 1: ${first.instruction}` : "Let's start.";
+      const hi = student ? `Hi ${student}! ` : "";
+      const hello = first ? `${hi}Let's start ${sess.procedure.title}. Step 1: ${first.instruction}` : `${hi}Let's start.`;
       setS((x) => ({ ...x, session: sess, lines: [], skipped: 0, scribeError: null, lastMs: null, coach: null,
         chat: [{ id: ++chatId, from: "ai", text: hello, kind: "info" }] }));
       speak(hello);

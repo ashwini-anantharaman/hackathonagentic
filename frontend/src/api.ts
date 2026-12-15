@@ -91,11 +91,15 @@ export interface MatchCheck {
   time: string;
 }
 export interface SessionEvent {
-  type: "step_done" | "complete" | "mistake" | "possible_skip" | "undo" | "tip" | "confused_offer" | "breakdown" | "substep_done";
+  type: "step_done" | "complete" | "mistake" | "possible_skip" | "undo" | "tip" | "confused_offer" | "breakdown" | "substep_done"
+    | "heads_up";
   voice: string;
   step?: number;
   feedback_id?: string;
+  memory?: string[];        // heads_up: the remembered sentence(s) from Cognee that caused it
+  safety?: string | null;   // heads_up: a safety note from the lab dataset, if one applies
 }
+export interface HeadsUp { step: number; voice: string; memory: string[]; safety: string | null; time: string }
 export interface ScribeResult {
   line?: ScribeLine;
   new_line?: boolean;
@@ -105,6 +109,8 @@ export interface ScribeResult {
 }
 export interface LabSession {
   session_id: string;
+  student?: string;          // Cognee memory is per student
+  heads_ups?: HeadsUp[];
   procedure_id: string;
   procedure: { title: string; steps: Step[] };
   started_at: string;
