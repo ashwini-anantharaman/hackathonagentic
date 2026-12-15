@@ -124,7 +124,7 @@ def _heads_up(s, step):
                 return
             item = {**res, "time": utc_timestamp()}
             s["heads_ups"].append(item)
-            _say(s, "heads_up", res["voice"], step=res["step"], memory=res["memory"], safety=res["safety"])
+            _say(s, "heads_up", res["voice"], step=res["step"], memory=res["memory"], safety=res["safety"], note=res.get("note"))
         finally:
             s["busy"].release()
 
@@ -937,6 +937,54 @@ def dismiss(sid, feedback_id):
 def snapshot(sid, snap_id):
     s = get(sid)
     return s["snapshots"].get(snap_id) or s["frames"].get(snap_id)
+
+
+def saved_sessions():
+    """Ended runs from session_logs/ that are no longer in memory (server restarted): Lab Records, instructor roster.
+    Shaped like public() without the live fields."""
+    out = []
+    if not LOG_DIR.exists():
+        return out
+    for f in LOG_DIR.glob("*/session.json"):
+        sid = f.parent.name
+        if sid in _sessions:
+            continue
+        try:
+            d = json.loads(f.read_text())
+        except (OSError, ValueError):
+            continue
+        if not d.get("procedure") or not d.get("transcript"):
+            continue
+        d.pop("transcript", None)
+        d.pop("checks", None)
+        d.setdefault("feedback", [])
+        d.setdefault("heads_ups", [])
+        d["ended_at"] = d.get("ended_at") or d.get("started_at")
+        d["complete"] = (d.get("current") or 0) >= len(d["procedure"]["steps"])
+        d["active"] = False
+        d["saved"] = True
+        out.append(d)
+    return sorted(out, key=lambda d: d.get("started_at") or "", reverse=True)
+
+
+def owner(sid):
+    """The student a session belongs to (memory or disk), or None if there is no such session."""
+    if sid in _sessions:
+        return _sessions[sid].get("student", "")
+    f = LOG_DIR / sid / "session.json"
+    if f.parent.name == sid and f.exists():
+        try:
+            return json.loads(f.read_text()).get("student", "")
+        except (OSError, ValueError):
+            return ""
+    return None
+
+
+def saved_snapshot(sid, snap_id):
+    f = LOG_DIR / sid / "frames" / f"{snap_id}.jpg"
+    if f.parent.parent.name == sid and f.name == f"{snap_id}.jpg" and f.exists():
+        return f.read_bytes()
+    return None
 
 
 def list_all():

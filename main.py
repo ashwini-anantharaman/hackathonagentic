@@ -11,16 +11,18 @@ Run: uvicorn main:app --reload --reload-include .env
 """
 import base64
 import binascii
+import re
 import secrets
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 from botocore.exceptions import BotoCoreError, ClientError
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, Response
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+import auth
 import coach
 import config
 import ingest
@@ -46,6 +48,71 @@ async def lifespan(app):
 
 
 app = FastAPI(title="LabScribe", lifespan=lifespan)
+
+# ---------- demo sign-in (signed cookie; see auth.py) ----------
+_PUBLIC_API = ("/api/auth/", "/api/health", "/api/voice")
+_INSTRUCTOR_ONLY = ("/api/instructor/",)
+_SESSION_PATH = re.compile(r"^/api/sessions/([A-Za-z0-9]+)(/|$)")
+
+
+@app.middleware("http")
+async def signed_in_user(request: Request, call_next):
+    """Every /api call (except sign-in, health and voice) needs a signed-in user. A student can only reach their
+    own sessions (403 otherwise); instructor-only endpoints and procedure editing are refused to students."""
+    user = auth.user_from_cookie(request.cookies.get(auth.COOKIE))
+    request.state.user = user
+    path = request.url.path
+    if path.startswith("/api/") and not path.startswith(_PUBLIC_API):
+        if user is None:
+            return JSONResponse({"detail": "sign in first"}, status_code=401)
+        if user["role"] != "instructor":
+            if path.startswith(_INSTRUCTOR_ONLY):
+                return JSONResponse({"detail": "instructors only"}, status_code=403)
+            if (path.startswith(("/api/procedures/upload", "/api/procedures/approve"))
+                    or (path.startswith("/api/procedures/") and request.method == "DELETE")
+                    or (path == "/api/settings" and request.method == "PUT")):
+                return JSONResponse({"detail": "students can start procedures but not edit them"}, status_code=403)
+            m = _SESSION_PATH.match(path)
+            if m:
+                who = sessions.owner(m.group(1))
+                if who is not None and not auth.can_see(user, who):
+                    return JSONResponse({"detail": "that session belongs to another student"}, status_code=403)
+    return await call_next(request)
+
+
+def _user(request: Request):
+    return request.state.user
+
+
+class SignIn(BaseModel):
+    user_id: str
+
+
+@app.get("/api/auth/users")
+def demo_users():
+    return list(auth.USERS.values())
+
+
+@app.get("/api/auth/me")
+def me(request: Request):
+    return {"user": _user(request)}
+
+
+@app.post("/api/auth/signin")
+def sign_in(req: SignIn):
+    user = auth.USERS.get(req.user_id)
+    if not user:
+        raise HTTPException(404, "unknown demo account")
+    resp = JSONResponse({"user": user})
+    resp.set_cookie(auth.COOKIE, auth.sign(user["id"]), httponly=True, samesite="lax", max_age=7 * 24 * 3600)
+    return resp
+
+
+@app.post("/api/auth/signout")
+def sign_out():
+    resp = JSONResponse({"user": None})
+    resp.delete_cookie(auth.COOKIE)
+    return resp
 
 
 def aws_error(e):
@@ -209,28 +276,34 @@ def delete_procedure(procedure_id: str):
 # ---------- lab sessions + scribe (Phase B) ----------
 class SessionStart(BaseModel):
     procedure_id: str
-    student: str = ""   # Cognee memory is per student
 
 
 @app.post("/api/sessions")
-def start_session(req: SessionStart):
+def start_session(req: SessionStart, request: Request):
+    user = _user(request)
+    student = user["id"] if user["role"] == "student" else ""   # Cognee memory is per signed-in student
     try:
         proc = store.get_procedure(req.procedure_id)
     except AWS_ERRORS as e:
         raise aws_error(e)
     if proc is None:
         raise HTTPException(404, "procedure not found")
-    return sessions.public(sessions.start(proc, req.student))
+    return sessions.public(sessions.start(proc, student))
 
 
 @app.get("/api/sessions")
-def list_sessions():
-    """Summaries of sessions in memory (no transcripts). Lab Records + Instructor View."""
+def list_sessions(request: Request):
+    """Summaries (no transcripts) of the sessions this user may see: a student's own, or all for an instructor.
+    Live sessions in memory first, then ended runs saved in session_logs/ (survive restarts)."""
+    user = _user(request)
     out = []
     for s in sessions.list_all():
+        if not auth.can_see(user, s.get("student")):
+            continue
         v = sessions.public(s, since=10**9)
         v.pop("transcript", None)
         out.append(v)
+    out += [d for d in sessions.saved_sessions() if auth.can_see(user, d.get("student"))]
     return out
 
 
@@ -330,8 +403,10 @@ def dismiss_feedback(sid: str, fid: str):
 
 @app.get("/api/sessions/{sid}/snapshots/{snap_id}")
 def session_snapshot(sid: str, snap_id: str):
-    _session_or_404(sid)
-    data = sessions.snapshot(sid, snap_id)
+    try:
+        data = sessions.snapshot(sid, snap_id)
+    except sessions.SessionError:
+        data = sessions.saved_snapshot(sid, snap_id)   # an ended run from an earlier server start
     if data is None:
         raise HTTPException(404, "snapshot not found")
     return Response(data, media_type="image/jpeg", headers={"Cache-Control": "max-age=3600"})
@@ -402,6 +477,96 @@ def speak(text: str):
     except voice.VoiceUnavailable as e:
         raise HTTPException(503, f"voice unavailable: {e}")
     return Response(audio, media_type="audio/mpeg", headers={"Cache-Control": "max-age=86400"})
+
+
+# ---------- memory (Cognee) + instructor dashboard ----------
+@app.get("/api/memory/{student}")
+def student_memory(student: str, request: Request):
+    if not auth.can_see(_user(request), student):
+        raise HTTPException(403, "that memory belongs to another student")
+    return {"student": student, "memories": memory.list_memories(student)}
+
+
+def _status(mems):
+    mistakes = [m for m in mems if m["kind"] == "mistake"]
+    if not mistakes:
+        return "New"
+    keys = [(m["step"], m["type"]) for m in mistakes]
+    return "Repeat habit" if any(keys.count(k) > 1 for k in keys) else "Improving"
+
+
+@app.get("/api/instructor/roster")
+def roster():
+    saved = sessions.saved_sessions()
+    live = [sessions.public(s, since=10**9) for s in sessions.list_all()]
+    out = []
+    for u in auth.STUDENTS:
+        mems = memory.list_memories(u["id"])
+        runs = [s for s in live + saved if (s.get("student") or "").lower() == u["id"]]
+        out.append({**u, "sessions": len(runs), "mistakes": sum(1 for m in mems if m["kind"] == "mistake"),
+                    "notes": sum(1 for m in mems if m["kind"] == "note"), "status": _status(mems),
+                    "memories": mems,
+                    "session_list": [{k: s.get(k) for k in ("session_id", "started_at", "ended_at", "complete")}
+                                     | {"title": s["procedure"]["title"],
+                                        "mistakes": sum(1 for f in s.get("feedback", []) if f.get("kind") == "mistake")}
+                                     for s in runs]})
+    return out
+
+
+INSIGHT_SYSTEM = ("You write a lab instructor's class insights. Use ONLY the facts given (counts are exact; per-student "
+                  "summaries come from LabScribe's memory). Reply with exactly three lines:\n"
+                  "Hardest step: <step number and name, how many students, and why>\n"
+                  "Common habit: <the most common habit across students>\n"
+                  "Teaching suggestion: <one concrete thing to do next class>\nNo other text. Encouraging tone.")
+
+
+@app.get("/api/instructor/insights")
+def class_insights():
+    ids = [u["id"] for u in auth.STUDENTS]
+    found = memory.class_insights(ids)
+    if not found or not found.get("per_student"):
+        return {"lines": [], "per_student": [], "memories": [], "by_step": []}
+    # facts from data: how many students made a mistake on each step (from their Cognee memories)
+    by_step = {}
+    for sid in ids:
+        for m in memory.list_memories(sid):
+            if m["kind"] == "mistake":
+                by_step.setdefault(m["step"], {"step": m["step"], "instruction": m["instruction"], "students": set(), "count": 0})
+                by_step[m["step"]]["students"].add(sid)
+                by_step[m["step"]]["count"] += 1
+    steps = sorted(({**v, "students": sorted(v["students"])} for v in by_step.values()), key=lambda v: v["step"])
+    facts = ("Mistakes by step (students / total): " + "; ".join(
+        f"step {v['step']} ({v['instruction']}): {len(v['students'])} students {v['students']}, {v['count']} times" for v in steps)
+        + "\nPer-student summaries from memory:\n" + "\n".join(f"- {p['text']}" for p in found["per_student"]))
+    from aws_clients import bedrock
+    resp = bedrock.converse(modelId=config.BEDROCK_MODEL_ID, system=[{"text": INSIGHT_SYSTEM}],
+                            messages=[{"role": "user", "content": [{"text": facts}]}], inferenceConfig={"maxTokens": 300})
+    text = "".join(b.get("text", "") for b in resp["output"]["message"]["content"])
+    lines = [l.strip() for l in text.splitlines() if l.strip()][:3]
+    return {"lines": lines, "per_student": found["per_student"], "memories": found["memories"], "by_step": steps}
+
+
+class Note(BaseModel):
+    student: str
+    step: int
+    text: str
+
+
+@app.post("/api/instructor/notes")
+def add_note(req: Note, request: Request):
+    if req.student not in auth.USERS or auth.USERS[req.student]["role"] != "student":
+        raise HTTPException(404, "unknown student")
+    if not req.text.strip():
+        raise HTTPException(422, "write a note first")
+    proc = next((p for p in store.list_procedures() if p["title"] == "Sample Prep"), None) or (store.list_procedures() or [None])[0]
+    proc = store.get_procedure(proc["procedure_id"]) if proc else None
+    step = next((s for s in (proc or {}).get("steps", []) if s["number"] == req.step), None)
+    if step is None:
+        raise HTTPException(404, "no such step")
+    sentence = memory.add_note(req.student, step, req.text[:300], _user(request)["name"])
+    if sentence is None:
+        raise HTTPException(503, "memory is off")
+    return {"saved": sentence, "note": "Saving to the student's memory (takes about 15 seconds)."}
 
 
 # ---------- settings ----------
