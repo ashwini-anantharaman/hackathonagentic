@@ -65,8 +65,8 @@ export default function Procedures({ health, startSession }: { health: Health | 
   const useSample = async () => {
     try {
       const res = await fetch("/api/procedures/sample");
-      if (!res.ok) throw new Error("demo manual not found - run python demo/make_lab_manual.py");
-      await extract(await res.blob(), "color_change_lab.pdf");
+      if (!res.ok) throw new Error("demo manual not found - run python demo/make_sample_prep.py");
+      await extract(await res.blob(), "sample_prep.pdf");
     } catch (e) { setError((e as Error).message); }
   };
   const openExisting = async (id: string) => {
@@ -130,7 +130,7 @@ export default function Procedures({ health, startSession }: { health: Health | 
             <button className="primary" onClick={() => fileRef.current?.click()}>Choose PDF</button>
             <div className="divider"><span>or</span></div>
             <button className="sample-button" onClick={useSample}>
-              <Icon name="flask" /> Use sample: Color-Change Reaction <Icon name="arrow" />
+              <Icon name="flask" /> Use sample: Sample Prep <Icon name="arrow" />
             </button>
             <small>{health?.mock_mode ? "Mock mode: steps are read from the numbered list (no Bedrock)." : "Ready in about 10 seconds — no training needed."}</small>
           </section>

@@ -34,7 +34,7 @@ import voice
 
 STATIC_DIR = Path(__file__).parent / "static"
 APP_DIR = STATIC_DIR / "app"  # React UI built from frontend/ (npm run build)
-DEMO_MANUAL = Path(__file__).parent / "demo" / "color_change_lab.pdf"
+DEMO_MANUAL = Path(__file__).parent / "demo" / "sample_prep.pdf"   # default demo (demo/make_sample_prep.py)
 MAX_TEXT_CHARS = 60_000
 
 
@@ -182,7 +182,7 @@ def list_procedures():
 @app.get("/api/procedures/sample")
 def sample_manual():
     if not DEMO_MANUAL.exists():
-        raise HTTPException(404, "run: python demo/make_lab_manual.py")
+        raise HTTPException(404, "run: python demo/make_sample_prep.py")
     return FileResponse(DEMO_MANUAL, media_type="application/pdf", filename=DEMO_MANUAL.name)
 
 

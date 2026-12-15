@@ -1,5 +1,6 @@
-Safety notes: common student mistakes in "Preparing a Dilution"
+Safety notes: common student mistakes in "Sample Prep"
 
-- Skipping gloves: students start handling the beaker and dye before putting on gloves (step 1).
-- Adding dye before water: dye goes into the empty beaker before the 50 mL of water (steps 3 and 4 out of order).
-- Forgetting to label: the beaker is stirred but never labeled at the end (step 5).
+- Starting without safety gear: students handle the water bottle or snack before putting on their safety gear (headphones) in step 1.
+- Opening the reagent before the solvent: the snack (reagent) is opened before the water bottle (solvent), so steps 2 and 3 are done out of order.
+- Forgetting to record results: students skip the photo of their setup in step 4, so there is no record of the run.
+- Leaving the bottle open: the water bottle cap is not closed at the end (step 5).
