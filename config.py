@@ -86,7 +86,7 @@ MIN_STEP_SECONDS = float(_env("MIN_STEP_SECONDS", "5"))
 CONFIRM_WITH_VISION = _env("CONFIRM_WITH_VISION", "true").lower() == "true"
 FINISH_MIN_CONFIDENCE = 0.55       # vision finish check must say done at least this sure
 IN_PROGRESS_MIN_CONFIDENCE = 0.55  # matcher "in_progress" this sure is also sent to the vision finish check
-MISTAKE_CHECKS = 2              # consecutive confident detections of the same mistake before flagging
+MISTAKE_CHECKS = int(_env("MISTAKE_CHECKS", "1"))  # confident detections of the same mistake before a card (was 2: cards came ~a minute late in the demo)
 SKIP_CHECKS = 2                 # consecutive "next_step_detected" before "Possible skipped step"
 CONFUSED_AFTER_SECONDS = int(_env("CONFUSED_AFTER_SECONDS", "10"))  # demo: 10 s (was 25)  # on a camera step this long -> "Feeling confused?"
 MAX_SUBSTEPS = 5                # a confused step is split into 2..MAX_SUBSTEPS sub-steps

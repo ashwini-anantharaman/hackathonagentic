@@ -195,6 +195,13 @@ after each one with test steps for the user.
   negated phrases (`sessions._affirmative`), as does off-track. Why: real runs ab5e04/cb9ad2 ticked "twist the bottle cap
   open" on "not yet twisting it open" and "mouth wide open; no bottle". Real frames: 9/9 (JUDGE_STEPS=false = old rule).
 - [x] Memory heads-up is a silent pop-up at the top of the Live screen (15 s, ✕), not spoken and not in the chat.
+- [x] Sample Prep step 3 = "Take one chip out of the snack bag and hold it up." (bag already open; the camera couldn't see
+  a bag being opened). Cues/aliases: chip, pita chip, snack bag, chips bag, Stacy's (scribe misread "Tracy's"). Off-track
+  group `chip_out` is a regex (`sessions._ACTION_REGEX`): a single chip out / held / eaten counts as step 3 early, the
+  sealed bag never does. Photo group also counts "phone up", "toward the camera", selfie. MISTAKE_CHECKS=1 (env).
+  "M" key (`POST /api/sessions/{id}/mistake`, `sessions.log_mistake`): demo backup, logs a wrong_order card on the current
+  step through the same card + voice + Cognee path. Tests: `test_data/sample_prep_ab5e04.json` (66 real step-2 lines).
+  Real tick with the phone line: card in the same tick, 1.7-1.9 s (scribe + matcher + judge).
 - [ ] **D. Safety + deviations**: before safety_critical steps, Bedrock vision checks required PPE;
   block advancing + "Put on <gear> before continuing." Log deviations (skipped, out of order,
   wrong action, PPE missing, mistakes) with snapshot to S3 + DynamoDB.

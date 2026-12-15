@@ -299,6 +299,16 @@ def restart_step(sid: str, req: StepClick | None = None):
         raise HTTPException(409, str(e))
 
 
+@app.post("/api/sessions/{sid}/mistake")
+def log_mistake(sid: str):
+    """Demo backup ("M" key): log a wrong-order mistake on the current step (card + voice + Cognee memory)."""
+    _session_or_404(sid)
+    try:
+        return sessions.log_mistake(sid)
+    except sessions.SessionError as e:
+        raise HTTPException(409, str(e))
+
+
 @app.post("/api/sessions/{sid}/steps/undo")
 def undo_step(sid: str, req: StepClick | None = None):
     """Manual override: re-open the last completed step."""

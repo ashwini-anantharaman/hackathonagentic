@@ -1,0 +1,408 @@
+{
+ "note": "Real step-2 scribe lines from Sample Prep session ab5e04 (2026-12-15); procedure = current Sample Prep.",
+ "procedure": {
+  "title": "Sample Prep",
+  "steps": [
+   {
+    "section": "Procedure",
+    "instruction": "Put on your safety gear (headphones).",
+    "camera_checkable": true,
+    "expected_action": "Headphones worn on the head before any materials are handled.",
+    "visual_cues": [
+     "headphones"
+    ],
+    "safety_critical": true,
+    "required_ppe": [
+     "headphones"
+    ],
+    "number": 1
+   },
+   {
+    "section": "Procedure",
+    "instruction": "Twist the water bottle cap open.",
+    "camera_checkable": true,
+    "expected_action": "Water bottle screw cap twisted off and set aside.",
+    "visual_cues": [
+     "water bottle",
+     "bottle cap"
+    ],
+    "safety_critical": false,
+    "required_ppe": [],
+    "number": 2
+   },
+   {
+    "section": "Procedure",
+    "instruction": "Take one chip out of the snack bag and hold it up.",
+    "camera_checkable": true,
+    "expected_action": "A single chip taken out of the open snack bag and held up in the hand.",
+    "visual_cues": [
+     "chip",
+     "pita chip",
+     "snack bag",
+     "chips bag",
+     "Stacy's pita chips"
+    ],
+    "safety_critical": false,
+    "required_ppe": [],
+    "number": 3
+   },
+   {
+    "section": "Procedure",
+    "instruction": "Take a photo of your setup with your phone.",
+    "camera_checkable": true,
+    "expected_action": "Phone held up photographing the bench setup.",
+    "visual_cues": [
+     "phone"
+    ],
+    "safety_critical": false,
+    "required_ppe": [],
+    "number": 4
+   },
+   {
+    "section": "Procedure",
+    "instruction": "Close the water bottle cap.",
+    "camera_checkable": true,
+    "expected_action": "Water bottle screw cap twisted back on, closed.",
+    "visual_cues": [
+     "water bottle",
+     "bottle cap"
+    ],
+    "safety_critical": false,
+    "required_ppe": [],
+    "number": 5
+   }
+  ]
+ },
+ "step2_lines": [
+  {
+   "elapsed": 15.8,
+   "action": "Wearing headphones and a dark jacket; no bottle or cap visible, no twisting or opening.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 19.6,
+   "action": "Wearing white headphones and looking down; no bottle or cap visible in hands.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 24.4,
+   "action": "Rubbing her face with her hand while wearing white headphones; no water bottle or cap is visible.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 29.2,
+   "action": "Resting chin on hand while wearing headphones; no bottle or cap present.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 36.7,
+   "action": "Resting knuckles against her chin while wearing headphones; no bottle or cap is present.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 40.6,
+   "action": "Wearing headphones and resting chin on hand, not interacting with any bottle.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 45.1,
+   "action": "Wearing over-ear headphones and gesturing with one hand near the head; no bottle in hands.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 49.5,
+   "action": "No visible action.",
+   "repeat": 2
+  },
+  {
+   "elapsed": 58.1,
+   "action": "Wearing headphones and holding up a pinched thumb-and-finger gesture; no water bottle handled.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 62.8,
+   "action": "Wearing headphones and holding a hand near her mouth; no bottle being picked up.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 67.3,
+   "action": "Wearing gray headphones and a dark jacket; no hands visible, no bottle present.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 72.0,
+   "action": "Wearing silver over-ear headphones and talking to the camera; no water bottle is picked up.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 76.4,
+   "action": "Wearing gray headphones and a dark jacket; no water bottle or hands picking anything up.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 80.9,
+   "action": "Wearing headphones and a dark jacket, facing the camera; no bottle or cap visible.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 85.6,
+   "action": "Wearing headphones and a dark jacket, talking to the camera; no bottle or cap in hands.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 90.4,
+   "action": "Wearing headphones and leaning toward the camera; no bottle or cap is being twisted or opened.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 95.0,
+   "action": "Wearing headphones and leaning on the bench; no bottle or cap in hands.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 99.7,
+   "action": "Wearing gray headphones and leaning toward the camera; no bottle or cap visible.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 104.2,
+   "action": "No visible action.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 108.9,
+   "action": "Wearing silver headphones and a dark jacket, looking at the camera; no bottle or cap in hands.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 113.5,
+   "action": "No visible action; student wears headphones and sits still, no bottle or cap visible.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 118.2,
+   "action": "Wearing headphones and a dark zip hoodie, looking down; no bottle or cap visible.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 122.8,
+   "action": "Wearing grey over-ear headphones, looking down; no bottle or cap visible.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 127.3,
+   "action": "No visible action; wearing grey headphones and looking down, no bottle or cap in view.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 132.3,
+   "action": "Wearing silver over-ear headphones and a dark jacket with a blue lanyard; no bottle or cap visible.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 136.8,
+   "action": "No visible action.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 141.2,
+   "action": "Eating a small piece of food held in her fingers, bringing it to her mouth.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 146.1,
+   "action": "No visible action.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 151.2,
+   "action": "Wearing silver headphones and a dark jacket; no bottle or cap visible.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 155.8,
+   "action": "No visible action.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 160.0,
+   "action": "Wearing gray over-ear headphones; hands not visible, no bottle or cap in use.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 163.9,
+   "action": "Wearing silver over-ear headphones, looking toward the camera; no bottle or cap visible.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 168.6,
+   "action": "Wearing gray headphones and a dark jacket, looking down; no bottle or cap in hands.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 173.3,
+   "action": "Wearing gray over-ear headphones; no bottle or cap visible in hands.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 177.7,
+   "action": "Wearing gray headphones and looking at the camera; no bottle or cap in hands.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 182.4,
+   "action": "Wearing gray headphones and a dark jacket; no water bottle or cap visible, no twisting or opening.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 187.1,
+   "action": "Wearing headphones and looking down; no bottle or cap is visible in her hands.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 191.6,
+   "action": "Wearing headphones and looking at the camera; no bottle or cap visible in hands.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 196.3,
+   "action": "No visible action.",
+   "repeat": 2
+  },
+  {
+   "elapsed": 205.1,
+   "action": "Wearing gray over-ear headphones and a dark jacket, facing the camera; no bottle or cap visible.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 209.6,
+   "action": "No visible action.",
+   "repeat": 2
+  },
+  {
+   "elapsed": 218.3,
+   "action": "Wearing gray headphones and leaning head on one hand; no bottle or cap visible.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 222.8,
+   "action": "Wearing gray over-ear headphones, head tilted, no hands visible on the bench.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 227.2,
+   "action": "Wearing headphones and a dark jacket, facing the camera; no bottle or cap in hands.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 231.9,
+   "action": "Wearing headphones and sitting still, no bottle or cap visible in hands.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 236.7,
+   "action": "Eating a cookie while wearing gray headphones; no bottle or cap being twisted or opened.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 241.5,
+   "action": "No visible action.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 245.8,
+   "action": "Wearing silver headphones and a dark jacket; no hands or bottle visible.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 250.5,
+   "action": "Wearing headphones and sitting still; no water bottle or cap in view.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 255.2,
+   "action": "Wearing gray over-ear headphones and looking at the screen; no bottle or cap visible.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 259.9,
+   "action": "No visible action; student sits facing camera wearing headphones, no bottle or cap in hands.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 264.4,
+   "action": "Wearing gray over-ear headphones and sitting still; no bottle or cap in view.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 269.1,
+   "action": "No visible action; wearing gray over-ear headphones and sitting still.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 273.5,
+   "action": "Wearing silver over-ear headphones; no bottle or cap visible, hands not in frame.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 278.0,
+   "action": "Wearing headphones and a dark hoodie, facing the camera; no bottle or cap in hands.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 282.9,
+   "action": "Wearing gray over-ear headphones and a dark jacket; no bottle or cap in hands.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 287.9,
+   "action": "Wearing headphones and a dark jacket, looking toward the side; no bottle or cap in hands.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 292.7,
+   "action": "No visible action.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 297.2,
+   "action": "Wearing silver over-ear headphones and looking at the camera; no bottle or cap visible.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 301.8,
+   "action": "No visible action.",
+   "repeat": 2
+  },
+  {
+   "elapsed": 310.6,
+   "action": "Wearing headphones and looking down; no bottle or cap visible in hands.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 315.2,
+   "action": "No visible action.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 319.5,
+   "action": "Wearing silver headphones and a dark jacket, no bottle or cap in hands.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 323.9,
+   "action": "No visible action.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 329.0,
+   "action": "Wearing headphones and a dark jacket, looking at the camera; no bottle or cap visible.",
+   "repeat": 1
+  },
+  {
+   "elapsed": 333.7,
+   "action": "Holding a white water bottle with a pink cap, gripping the cap with one hand, not yet twisting it open.",
+   "repeat": 1
+  }
+ ]
+}

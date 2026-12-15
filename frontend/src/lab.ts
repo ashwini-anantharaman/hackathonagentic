@@ -272,6 +272,22 @@ export function useLab(health: Health | null) {
   const undo = useCallback(() => act("steps/undo", seenStep()), [act]);
   const restartStep = useCallback(() => act("steps/restart", seenStep()), [act]);
   const dismiss = useCallback((id: string) => act(`feedback/${id}/dismiss`), [act]);
+  const logMistake = useCallback(() => act("mistake"), [act]);
+
+  // demo backup: the "M" key logs a wrong-order mistake on the current step (same card + memory path)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "m" && e.key !== "M") return;
+      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;  // typing in the chat
+      const sess = sessionRef.current;
+      if (!sess || sess.ended_at || sess.complete) return;
+      void logMistake();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [logMistake]);
 
   const closeSession = useCallback(() => {
     sessionRef.current = null;
@@ -290,5 +306,5 @@ export function useLab(health: Health | null) {
 
   useEffect(() => () => s.stream?.getTracks().forEach((t) => t.stop()), []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  return { ...s, startCamera, stopCamera, startSession, endSession, closeSession, resync, markDone, undo, restartStep, dismiss, ask, answerConfused, dismissHeadsUp, substepDone, exitBreakdown };
+  return { ...s, startCamera, stopCamera, startSession, endSession, closeSession, resync, markDone, undo, restartStep, dismiss, ask, answerConfused, dismissHeadsUp, logMistake, substepDone, exitBreakdown };
 }

@@ -99,4 +99,54 @@ for i, s in scenario(3, ["Holding and turning a white stuffed animal.", "Holding
         assert not s["feedback"] and s["off_track"]["need"] == 2
 assert len(s["feedback"]) == 1 and "step 4" in s["feedback"][0]["what_went_wrong"]
 
+
+
+# ---------------- Sample Prep (default demo), real step-2 lines from session ab5e04 ----------------
+SP = json.loads(pathlib.Path("test_data/sample_prep_ab5e04.json").read_text())
+
+
+def sample_prep_step2(extra):
+    """Sample Prep on step 2 (twist the bottle cap open): replay the real step-2 lines, then `extra` lines, one tick
+    each, with the matcher missing everything (in_progress, no mistake) so only the off-track scan can flag."""
+    s = sessions.start({"procedure_id": "sp", "title": "Sample Prep", "steps": SP["procedure"]["steps"]})
+    sessions.mark_done(s["session_id"])
+    t0 = s["steps_state"][1]["started_elapsed"] or 0
+    lines = [l["action"] for l in SP["step2_lines"]] + extra
+    first_card = None
+    for i, a in enumerate(lines):
+        now = s["t0"] + t0 + 3 * (i + 1)
+        sessions._append(s, {"action": a, "objects": [], "focus": None, "boxes": []}, now)
+        sessions.apply_check(s, {"status": "in_progress", "confidence": 0.8, "evidence": a, "mistake": False,
+                                 "mistake_type": "", "what_went_wrong": "", "how_to_fix": ""}, now)
+        if s["feedback"] and first_card is None:
+            first_card = i
+    return s, first_card, len(SP["step2_lines"])
+
+
+# the real run alone (holding the bottle, eating a cookie/food item, "no bottle or cap" lines): no card, still on step 2
+s, first, n = sample_prep_step2([])
+assert not s["feedback"] and s["current"] == 1, ([f["what_went_wrong"] for f in s["feedback"]], s["current"])
+# a chip pulled out during step 2 -> wrong_order on the FIRST sighting, naming step 3
+s, first, n = sample_prep_step2(["Pulling a pita chip out of the open bag."])
+assert first == n and len(s["feedback"]) == 1, (first, n, s["feedback"])
+fb = s["feedback"][0]
+assert fb["mistake_type"] == "wrong_order" and fb["step"] == 2 and "step 3" in fb["what_went_wrong"], fb
+assert s["current"] == 1
+for line in ["Holding a chip up to the camera.", "Eating a chip from a bag of Stacy's Pita Chips held in her left hand."]:
+    s, first, n = sample_prep_step2([line])
+    assert first == n and "step 3" in s["feedback"][0]["what_went_wrong"], (line, s["feedback"])
+# just the sealed bag -> NOT step 3
+for line in ["Holding the chips bag, not opening it.", "Holding up a Tracy's chips bag in the left hand, wrapper still closed.",
+             "Holding a bag of Stacy's pita chips."]:
+    s, first, n = sample_prep_step2([line, line])
+    assert not s["feedback"], (line, [f["what_went_wrong"] for f in s["feedback"]])
+# a phone held up for a photo during step 2 -> wrong_order on the FIRST sighting, naming step 4
+for line in ["Holding up a phone to take a photo.", "Holding a phone up toward the camera with one hand."]:
+    s, first, n = sample_prep_step2([line])
+    assert first == n and len(s["feedback"]) == 1 and "step 4" in s["feedback"][0]["what_went_wrong"], (line, s["feedback"])
+# the "M" key backup: same card path (wrong_order on the current step, voice event, no double card from off-track)
+s, first, n = sample_prep_step2([])
+st = sessions.log_mistake(s["session_id"])
+assert len(s["feedback"]) == 1 and s["feedback"][0]["mistake_type"] == "wrong_order" and s["feedback"][0]["step"] == 2
+assert any(e["type"] == "mistake" for e in st["events"]), st["events"]
 print("all replay checks passed")

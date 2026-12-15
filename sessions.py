@@ -449,7 +449,9 @@ _GENERIC = {"table", "bench", "workspace", "camera", "hand", "hands", "area", "s
             # body parts: "raising hands to head" must never count as "headphones on"
             "head", "ear", "ears", "face", "arm", "arms", "finger", "fingers", "eye", "eyes", "body", "back", "both"}
 _ALIASES = {"stuffed": {"plush", "teddy", "toy"}, "iphone": {"phone", "smartphone", "cellphone"}, "smartphone": {"phone"}, "specimen": {"stuffed", "animal", "toy"},
-            "reagent": {"bottle"}, "beaker": {"cup", "glass"}, "headphone": {"headset", "earphone"}}
+            "reagent": {"bottle"}, "beaker": {"cup", "glass"}, "headphone": {"headset", "earphone"},
+            # Sample Prep step 3: what the camera actually sees (the scribe once read "Stacy's" as "Tracy's")
+            "chip": {"pita", "stacy", "tracy", "snack"}, "snack": {"chip", "pita", "stacy", "tracy"}}
 
 
 def _key_words(step):
@@ -471,7 +473,12 @@ _ACTION_GROUPS = {
     "close": ("screw", "screwing", "close", "tighten", "recap", "cap back", "cap on", "putting the cap", "putting cap"),
     "tilt": ("tilt", "tip", "angl", "inclin", "dispens", "pour"),
     "turn": ("turn", "rotat", "spin", "flip", "facing away", "back to the camera", "back facing"),
-    "photo": ("photo", "picture", "photograph", "snap", "captur", "point", "aim", "camera at"),
+    "photo": ("photo", "picture", "photograph", "snap", "captur", "point", "aim", "camera at", "selfie",
+              "phone up", "up a phone", "up the phone", "up her phone", "up his phone", "up their phone",
+              "toward the camera", "towards the camera", "at the camera", "phone toward", "phone towards"),
+    # "Take one chip out of the snack bag and hold it up": a SINGLE chip out of the bag / held / eaten.
+    # Regex (_ACTION_REGEX), because "holding the chips bag" (sealed bag) must never count.
+    "chip_out": (),
     "pour": ("pour", "empty", "transfer", "dispens"),
     "stir": ("stir", "mix", "swirl"),
     "add": ("add", "drop", "squeez", "pour", "dispens"),
@@ -480,8 +487,13 @@ _ACTION_GROUPS = {
     "handle": ("plac", "put", "set", "position", "hold", "pick", "lift", "mov", "carr", "grab", "bring", "rais",
                "lower", "show", "present", "center", "centr", "replac", "pass"),
 }
+_ACTION_REGEX = {"chip_out": re.compile(
+    r"\b(eat|eats|eating|ate|chew|chewing|bit|bite|biting|munch\w*)\b"            # eating/biting (a chip)
+    r"|\b(a|one|single|the|another|small|pita)\s+(pale\s+|small\s+|single\s+)?(pita\s+)?chip\b(?!s)"   # "a pita chip"
+    r"|\bchip\s+(out|from|up)\b"                                                 # "chip out of the bag"
+    r"|\b(taking|takes|took|pulling|pulls|pulled|removing|removes)\s+(out\s+)?(a|one)\s+\w*\s*chip\b(?!s)")}
 # instruction words -> group (checked as phrases first, then single words)
-_STEP_PHRASES = {"put on": "wear", "take off": "remove", "screw the cap back": "close", "screw it back": "close",
+_STEP_PHRASES = {"take one chip out": "chip_out", "take a chip out": "chip_out", "put on": "wear", "take off": "remove", "screw the cap back": "close", "screw it back": "close",
                  "screw the cap on": "close", "take a photo": "photo", "take a picture": "photo", "turn around": "turn"}
 _STEP_VERBS = {"wear": "wear", "remove": "remove", "unscrew": "open", "twist": "open", "open": "open", "uncap": "open",
                "screw": "close", "close": "close", "tighten": "close", "tilt": "tilt", "tip": "tilt", "dispense": "tilt",
@@ -512,6 +524,10 @@ def _shows_action(groups, action_text):
     t = " " + re.sub(r"[^a-z ]+", " ", action_text.lower()) + " "
     words = t.split()
     for g in groups:
+        if g in _ACTION_REGEX:
+            if _ACTION_REGEX[g].search(t):
+                return True
+            continue
         for stem in _ACTION_GROUPS[g]:
             if " " in stem:
                 if f" {stem} " in t or f" {stem}" in t:
@@ -863,6 +879,34 @@ def undo(sid, now=None, step=None):
         s["mistake_streak"] = {"type": None, "count": 0}
         step = s["procedure"]["steps"][s["current"]]
         _say(s, "undo", f"Okay, back to step {step['number']}: {step['instruction']}")
+        return public(s, len(s["transcript"]), _drain(s))
+
+
+def log_mistake(sid, now=None):
+    """Demo backup (the "M" key): log a wrong_order card on the current step through the same path as a detected one
+    (card + snapshot + voice + Cognee memory). Names the later step the off-track scan saw, else the next step."""
+    s = get(sid)
+    with s["busy"]:
+        steps = s["procedure"]["steps"]
+        if s["current"] >= len(steps):
+            raise SessionError("all steps are done")
+        now = time.time() if now is None else now
+        c = steps[s["current"]]
+        seen = (s.get("off_track") or {}).get("step")
+        o = next((x for x in steps if x["number"] == seen), None) or (steps[s["current"] + 1] if s["current"] + 1 < len(steps) else None)
+        line = next((l for l in reversed(_window(s, now)) if _affirmative(l["action"]).strip(" .;,")), None)
+        what = (f"That looks like step {o['number']} ({o['instruction'].rstrip('.')}) before step {c['number']} is done."
+                if o else f"Step {c['number']} isn't finished yet.")
+        fb = {"id": secrets.token_hex(4), "kind": "mistake", "step": c["number"], "time": utc_timestamp(now),
+              "elapsed": round(now - s["t0"], 1), "mistake_type": "wrong_order", "what_went_wrong": what,
+              "how_to_fix": f"Step {c['number']} comes first: {c['instruction']}",
+              "evidence": line["action"] if line else "", "snapshot_id": _snapshot(s, line["action"] if line else ""),
+              "dismissed": False, "corrected": None, "source": "manual"}
+        s["feedback"].append(fb)
+        s["flagged"].append([c["number"], "mistake:wrong_order"])
+        _remember(s, fb)
+        _say(s, "mistake", f"Hold on — {what[0].lower() + what[1:]} Let's finish step {c['number']} first: {c['instruction']}",
+             feedback_id=fb["id"])
         return public(s, len(s["transcript"]), _drain(s))
 
 
