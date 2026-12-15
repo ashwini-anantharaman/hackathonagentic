@@ -187,6 +187,14 @@ after each one with test steps for the user.
   sentence from a CHUNKS recall). Ask LabScribe adds memory.ask() to the coach context. One background thread + event loop
   (never blocks the scribe); CACHING=false (Cognee session memory mixed students). Tested across a restart: heads-up 8 s
   into step 3; another student gets "no record". MEMORY=false disables.
+- [x] Step judge (2026-12-15, user: "you're just seeing if it's word for word the same as the step"): instant mode now
+  advances on `matcher.judge_step` (JUDGE_PROMPT: meaning, not words; negations = absent; synonyms count; scribe lines +
+  hand tracking + latest frame; never demand what the camera can't verify, e.g. where a phone is aimed), run in parallel
+  with the matcher, done >= JUDGE_MIN_CONFIDENCE (0.6) and no matcher mistake. Transcript lines keep `motion` (hand
+  tracking), also shown to the matcher. The key-word rule is only the fallback (no frame, replay tests) and ignores
+  negated phrases (`sessions._affirmative`), as does off-track. Why: real runs ab5e04/cb9ad2 ticked "twist the bottle cap
+  open" on "not yet twisting it open" and "mouth wide open; no bottle". Real frames: 9/9 (JUDGE_STEPS=false = old rule).
+- [x] Memory heads-up is a silent pop-up at the top of the Live screen (15 s, ✕), not spoken and not in the chat.
 - [ ] **D. Safety + deviations**: before safety_critical steps, Bedrock vision checks required PPE;
   block advancing + "Put on <gear> before continuing." Log deviations (skipped, out of order,
   wrong action, PPE missing, mistakes) with snapshot to S3 + DynamoDB.

@@ -69,6 +69,13 @@ OFF_TRACK_SECONDS = float(_env("OFF_TRACK_SECONDS", "0"))   # session_logs/ for 
 # for "Holding up a stuffed animal" on "Place the stuffed animal..." (its number meant "not finished", not "unsure"),
 # which blocked correct matches for 30 s at 0.55.
 INSTANT_MIN_CONFIDENCE = float(_env("INSTANT_MIN_CONFIDENCE", "0.3"))
+# instant mode, 2026-12-15 (user: "you're just seeing if it's word for word the same as the step"): the step is
+# judged by an LLM that reads the MEANING of the scribe lines + hand tracking + the latest frame (matcher.judge_step),
+# run in parallel with the matcher. The key-word rule is only the fallback (no frame / replay tests).
+# Real run cb9ad2c465a1: the word rule ticked "Twist the water bottle cap open" on
+# "mouth wide open ...; no bottle or cap in hands" ("open" + "bottle").
+JUDGE_STEPS = _env("JUDGE_STEPS", "true").lower() == "true"
+JUDGE_MIN_CONFIDENCE = float(_env("JUDGE_MIN_CONFIDENCE", "0.6"))
 # careful mode (was the default) (user: "things are being done in haste" - hands lifted high ticked "put on headphones").
 LENIENT_ADVANCE = _env("LENIENT_ADVANCE", "false").lower() == "true"
 DONE_MIN_CONFIDENCE = 0.5 if LENIENT_ADVANCE else 0.55   # matcher "done" this sure counts toward passing

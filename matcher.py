@@ -72,6 +72,7 @@ def build_prompt(steps, current_idx, transcript_lines):
     nxt = steps[current_idx + 1] if current_idx + 1 < len(steps) else None
     lines = "\n".join(
         f"[{int(l['elapsed']) // 60:02d}:{int(l['elapsed']) % 60:02d}] {l['action']}"
+        + (f" (hand tracking: {l['motion']})" if l.get("motion") else "")
         + (f" (seen {l['repeat']} times)" if l.get("repeat", 1) > 1 else "")
         for l in transcript_lines) or "(no transcript yet)"
     return (
@@ -230,17 +231,61 @@ Objects may have aliases in parentheses (e.g. "reagent bottle (water bottle)"). 
 Return ONLY JSON: {"done": true|false, "confidence": 0.0-1.0, "evidence": "<what you see, <= 12 words>"}"""
 
 
+JUDGE_PROMPT = """You are LabScribe's step judge. Decide if the student has DONE the current step of a lab procedure.
+
+You get: the current step (and the next step), the scribe's lines since this step started (what the camera saw, oldest
+first), the on-device HAND TRACKING summary that came with each line (hand motion, objects held, positions), and the
+latest camera frame.
+
+Judge by MEANING, never by matching words:
+- Synonyms and paraphrases count: "unscrewing the lid of a bottle" = "twist the water bottle cap open"; "tearing open
+  a chip bag" = "open the snack wrapper"; "holding a phone up toward the desk" = "take a photo of your setup".
+- Negations mean ABSENT: "no bottle or cap in hands", "nothing being opened", "not holding" are evidence AGAINST.
+  A word like "open" in "mouth wide open" says nothing about the bottle.
+- Combine the evidence. Scribe lines are observations; hand tracking says what the hands held and how they moved
+  (e.g. "bottle (held by right hand)", "twisting", "pinch"); the frame shows the result. Any two that agree are
+  strong evidence. The finished result in the frame also counts (cap off the bottle, headphones on the head,
+  wrapper torn open), even if the motion itself was missed between frames.
+- The MAIN action on the KEY object is what matters. Small follow-ups (set it down, put it aside) are not needed.
+- Never demand details the camera cannot verify: where a phone is aimed or what its screen shows, exact amounts,
+  exact framing. A phone held up as if taking a picture IS taking the photo (a selfie counts too).
+  The step's "Done when" text is a guide written in advance; when it asks for more than the camera can
+  verify, these rules win.
+- Ignore the background, other people, clothes, and things that were already true before this step
+  (e.g. headphones still on during later steps). Hands raised with no key object are NOT the step.
+- If the student is doing the NEXT step's action and this step's result is visible, this step is done.
+
+Return ONLY JSON: {"done": true|false, "confidence": 0.0-1.0, "evidence": "<the observation that decided it, <= 15 words>"}
+confidence = how sure you are about done/not done."""
+
+
+def judge_step(frame, steps, current_idx, transcript_lines):
+    """LLM judge for instant mode: is the current step done, by meaning (scribe lines + hand tracking + frame)?
+    Returns (done, confidence, evidence)."""
+    step = steps[current_idx]
+    nxt = steps[current_idx + 1] if current_idx + 1 < len(steps) else None
+    lines = "\n".join(
+        f"- {l['action']}" + (f"\n    hand tracking: {l['motion']}" if l.get("motion") else "")
+        for l in transcript_lines[-8:]) or "- (nothing yet)"
+    text = (f"CURRENT step {step['number']}: {step['instruction']}\n"
+            f"Done when the camera sees: {step.get('expected_action') or step['instruction']}\n"
+            f"Key objects: {', '.join(step.get('visual_cues') or []) or '-'}\n"
+            + (f"NEXT step {nxt['number']}: {nxt['instruction']}\n" if nxt else "NEXT step: (none)\n")
+            + f"\nSince this step started (oldest first):\n{lines}")
+    return substep_check(frame, {"instruction": step["instruction"]}, step, [], prompt=JUDGE_PROMPT, text=text)
+
+
 def finished_check(frame, step, transcript_lines):
     """Strict vision check that the WHOLE step is finished (gate before auto-advancing). Returns (done, conf, evidence)."""
     return substep_check(frame, {"instruction": step["instruction"], "expected_action": step.get("expected_action")},
                          step, transcript_lines, prompt=FINISH_PROMPT)
 
 
-def substep_check(frame, substep, parent_step, transcript_lines, prompt=None):
+def substep_check(frame, substep, parent_step, transcript_lines, prompt=None, text=None):
     """Vision yes/no for one sub-step: latest frame + recent scribe lines + the parent step for aliases.
     Returns (done, confidence, evidence)."""
     lines = "\n".join(f"- {l['action']}" for l in transcript_lines[-5:]) or "- (nothing yet)"
-    text = (f"Step {parent_step['number']} (context): {parent_step['instruction']}\n"
+    text = text or (f"Step {parent_step['number']} (context): {parent_step['instruction']}\n"
             f"Objects in this step: {', '.join(parent_step.get('visual_cues') or []) or '-'}\n\n"
             f"SUB-STEP to check: {substep['instruction']}\n"
             f"Done when the camera sees: {substep.get('expected_action') or substep['instruction']}\n\n"

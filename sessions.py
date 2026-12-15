@@ -20,6 +20,7 @@ import re
 import secrets
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import config
 import breakdown
@@ -214,6 +215,7 @@ def _append(s, line, now, frame_id=None, speaking=False):
                      objects=line["objects"] or t[-1]["objects"],
                      # positions change even when the sentence repeats: keep the newest boxes for the grid labels
                      focus=line.get("focus") or t[-1].get("focus"), boxes=line.get("boxes") or t[-1].get("boxes") or [],
+                     motion=line.get("motion") or t[-1].get("motion") or "",
                      speech=bool(t[-1].get("speech")) and bool(speaking))   # seen again after speech -> counts
         return t[-1], False
     t.append(entry)
@@ -310,8 +312,32 @@ def _advance(s, now, evidence, method):
                             "You can end the session to see your lab record.", step=steps[i]["number"])
 
 
-def apply_check(s, r, now):
-    """Feed one matcher result into the state machine."""
+_judge_pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="judge")
+
+
+def _start_judge(s, win):
+    """Instant mode: ask the LLM judge (meaning of scribe lines + hand tracking + latest frame) in the background.
+    Skipped when nothing but "No visible action" was seen since the step started."""
+    if not (config.ADVANCE_MODE == "instant" and config.JUDGE_STEPS and not config.MOCK_MODE and s.get("last_frame")):
+        return None
+    lines = [l for l in win if not l.get("speech") and _affirmative(l["action"]).strip(" .;,")]
+    if not lines:
+        return None
+    return _judge_pool.submit(matcher.judge_step, s["last_frame"], s["procedure"]["steps"], s["current"], lines)
+
+
+def _judge_result(fut):
+    if fut is None:
+        return None
+    try:
+        done, conf, ev = fut.result(timeout=20)
+        return {"done": done, "confidence": conf, "evidence": ev}
+    except Exception as e:  # a failed judge never ticks a step
+        return {"done": False, "confidence": 0.0, "evidence": f"judge error: {str(e)[:80]}"}
+
+
+def apply_check(s, r, now, judge=None):
+    """Feed one matcher result (+ the instant-mode LLM judge, when it ran) into the state machine."""
     steps = s["procedure"]["steps"]
     if s["current"] >= len(steps):
         return
@@ -345,6 +371,14 @@ def apply_check(s, r, now):
         s["mistake_streak"] = {"type": None, "count": 0}
 
     # moving on
+    if config.ADVANCE_MODE == "instant" and not config.LENIENT_ADVANCE and judge is not None:
+        ok = judge["done"] and judge["confidence"] >= config.JUDGE_MIN_CONFIDENCE and not r["mistake"]
+        s["checks"][-1]["confirm"] = f"judge {'yes' if judge['done'] else 'no'} {judge['confidence']:.2f}: {judge['evidence']}"
+        if ok:
+            _complete_step(s, step_no, now, {**r, "evidence": judge["evidence"] or r["evidence"]})
+        else:
+            _check_off_track(s, now)
+        return
     if config.ADVANCE_MODE == "instant" and not config.LENIENT_ADVANCE:
         qualifies = (not r["mistake"] and r["status"] in ("done", "in_progress", "next_step_detected")
                      and r["confidence"] >= config.INSTANT_MIN_CONFIDENCE)
@@ -490,6 +524,15 @@ def _shows_action(groups, action_text):
     return False
 
 
+_NEGATED = re.compile(r"\b(no|not|without|nothing|none|neither|nor|never|isn't|aren't|doesn't|don't)\b[^.;,]*", re.I)
+
+
+def _affirmative(text):
+    """The action sentence without its negated parts: "Wearing headphones; no bottle or cap in hands" ->
+    "Wearing headphones; ". "No visible action" -> "". Negated objects are absent, not evidence."""
+    return _NEGATED.sub("", str(text or ""))
+
+
 def _key_object_line(step, lines, later=None):
     """The newest transcript line whose ACTION sentence names one of the step's key objects AND shows the step's
     action (e.g. 'unscrew' for 'unscrew the cap'). Only the sentence counts - never the list of visible objects
@@ -501,8 +544,9 @@ def _key_object_line(step, lines, later=None):
     norm = lambda w: w[:-1] if w.endswith("s") and len(w) > 4 else w
     handle_only = groups <= {"handle"}
     for l in reversed(lines):
-        words = {norm(w) for w in re.findall(r"[a-z]+", l["action"].lower())}
-        if keys & words and _shows_action(groups, l["action"]):
+        said = _affirmative(l["action"])
+        words = {norm(w) for w in re.findall(r"[a-z]+", said.lower())}
+        if keys & words and _shows_action(groups, said):
             if handle_only and later and any(_step_groups(o) - {"handle"} and _key_object_line(o, [l]) for o in later):
                 continue
             return l["action"]
@@ -624,6 +668,8 @@ def scribe_frames(sid, frames, now=None, motion="", speaking=False):
         else:
             try:
                 line = scribe.describe(frames, motion, _focus_terms(s))
+                if motion:
+                    line = {**line, "motion": motion[:300]}   # hand tracking, kept for the judge + matcher
             except Exception as e:  # never break the session on one bad frame
                 s["errors"] += 1
                 s["last_error"] = str(e)[:200]
@@ -655,9 +701,13 @@ def scribe_frames(sid, frames, now=None, motion="", speaking=False):
             try:
                 if config.MOCK_MODE:
                     r = matcher.mock_check(s["procedure"]["steps"], s["current"], tag, line)
+                    judge = None
                 else:
-                    r, _ = matcher.check(s["procedure"]["steps"], s["current"], _window(s, now))
-                apply_check(s, r, now)
+                    win = _window(s, now)
+                    fut = _start_judge(s, win)          # LLM step judge runs while the matcher runs
+                    r, _ = matcher.check(s["procedure"]["steps"], s["current"], win)
+                    judge = _judge_result(fut)
+                apply_check(s, r, now, judge)
             except Exception as e:
                 s["errors"] += 1
                 s["last_error"] = f"matcher: {str(e)[:180]}"
