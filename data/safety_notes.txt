@@ -1,0 +1,5 @@
+Safety notes: common student mistakes in "Preparing a Dilution"
+
+- Skipping gloves: students start handling the beaker and dye before putting on gloves (step 1).
+- Adding dye before water: dye goes into the empty beaker before the 50 mL of water (steps 3 and 4 out of order).
+- Forgetting to label: the beaker is stirred but never labeled at the end (step 5).
