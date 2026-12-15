@@ -1,0 +1,100 @@
+Create a new demo procedure called "Sample Prep" with these 5 steps: 1. Put on your safety gear (headphones). 2. Twist the water bottle cap open. 3. Open the snack wrapper. 4. Take a photo of your setup with your phone. 5. Close the water bottle cap. Make a PDF of it using the existing demo PDF tools, load it into LabScribe as an approved procedure (mark step 1 as needing PPE), and set it as the default demo. Then replace data/manual.txt with these steps and rewrite data/safety_notes.txt with common mistakes: starting without safety gear, opening the reagent (snack) before the solvent (water bottle), forgetting to record results, and leaving the bottle open. Clear the Cognee "lab" dataset and reload it.
+
+---
+
+run the local hsot
+
+---
+
+<task-notification>
+<task-id>bxn06j2d4</task-id>
+<tool-use-id>toolu_01Qz56XZJxtHzLpSELPsPKRF</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-ashwinianantharaman-Desktop-labscribe-2-0/b8852af0-cc2d-41bb-9450-063d7b34e513/tasks/bxn06j2d4.output</output-file>
+<status>completed</status>
+<summary>Background command "Start the LabScribe server on localhost:8000" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+ok i did something and then ended the session. now i want to check if memory was saved. what do i do
+
+---
+
+how do i restartit myself
+
+---
+
+i did cd "/Users/ashwinianantharaman/Desktop/labscribe 2.0"
+.venv/bin/uvicorn main:app --port 8000 and the site is not reloading
+
+---
+
+<pasted_content id="5454">
+lti_tenant=enabled (default (no env vars set)) [get_authenticated_user]
+INFO:     127.0.0.1:52301 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52305 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52301 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52301 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52301 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52307 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52301 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52310 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52301 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52301 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52301 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52311 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52301 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52313 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52301 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52301 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52301 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52318 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52301 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52322 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52301 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52301 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52301 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52323 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52325 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52327 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52325 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52325 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52329 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52331 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52333 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52331 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52331 - "GET /api/sessions HTTP/1.1" 200 OK
+
+</pasted_content id="5454">
+
+---
+
+its asking fro camera persmission, i gave it, and its still doing something
+
+---
+
+'/Users/ashwinianantharaman/Desktop/Screenshot 2026-12-15 at 12.54.43 PM.png' it keeps saying this even when i gave it access
+
+---
+
+nothing has the camera on, but it still shows green light
+
+---
+
+it says camera on but im not shown
+
+---
+
+Camera unavailable: The request is not allowed by the user agent or the platform in the current context, possibly because the user denied permission.. Allow camera access and use http://localhost.
+
+---
+
+ok restart local host
+
+---
+
+'/Users/ashwinianantharaman/Desktop/Screenshot 2026-12-15 at 1.09.51 PM.png' this heads up shouldnt show in the chat. only mistakes should. heads up shoudl come as a pop up on the top of the screen. it doesnt need the voice dictating it
+
+---
+
+actiosn arnt being detected properly. you need to take evidence from the scribe notes and the hand tracking better. itliterally says in the transcription clues for the trnascription. I think rather than looking at both of the clues , running it through another llm command, and seeing if its close to the action, your actually just seeing if its word for word the same as the step in order to successully go to the next one. please fix this.
