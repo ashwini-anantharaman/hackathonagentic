@@ -4,7 +4,7 @@
 // No backlog: if the previous scribe call hasn't returned, the tick is skipped.
 // MOCK_MODE works without a camera (the server scripts the transcript).
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api, post, type Health, type LabSession, type ScribeLine, type ScribeResult, type SessionEvent } from "./api";
+import { api, post, type Health, type LabSession, type ScribeLine, type ScribeResult, type SessionEvent, type User } from "./api";
 import { motionSummary, setFocusTerms, setScribeObjects, startHands, stopHands } from "./hands";
 import { isSpeaking, onSpeaking, speak, unlockAudio } from "./voice";
 
@@ -22,7 +22,7 @@ export interface LabState {
   chat: ChatMessage[];
   asking: boolean;
   confusedOffer: number | null; // step number the "Feeling confused?" pop-up is asking about
-  headsUp: { step: number; text: string; memory: string[]; at: number } | null; // memory pop-up (top of screen, silent)
+  headsUp: { step: number; text: string; memory: string[]; note: string | null; at: number } | null; // memory pop-up (top of screen, silent)
   speaking: boolean;            // LabScribe is talking: frames are sent "speaking" (mistakes only, no advancing)
 }
 
@@ -34,9 +34,8 @@ export interface ChatMessage {
   feedbackId?: string;
 }
 let chatId = 0;
-const STUDENT_KEY = "labscribe.student";
 
-export function useLab(health: Health | null) {
+export function useLab(health: Health | null, user: User | null = null) {
   const interval = (health?.scribe.interval ?? 3) * 1000;
   const gap = (health?.scribe.frame_gap ?? 1) * 1000;
   const maxWidth = health?.scribe.max_width ?? 640;
@@ -68,7 +67,7 @@ export function useLab(health: Health | null) {
     if (st.focus_terms) setFocusTerms(st.focus_terms.action, st.focus_terms.objects);
     // memory heads-ups are a silent pop-up at the top of the screen: not spoken, not in the chat
     const hu = (events ?? []).filter((e) => e.type === "heads_up").pop();
-    if (hu) setTimeout(() => setS((x) => ({ ...x, headsUp: { step: hu.step ?? 0, text: hu.voice, memory: hu.memory ?? [], at: Date.now() } })), 0);
+    if (hu) setTimeout(() => setS((x) => ({ ...x, headsUp: { step: hu.step ?? 0, text: hu.voice, memory: hu.memory ?? [], note: hu.note ?? null, at: Date.now() } })), 0);
     const evs = (events ?? []).filter((e) => e.type !== "heads_up");
     if (evs.length) speak(evs.map((e) => e.voice).join(" "));
     // chat log (chatbot only): corrections are shown as cards; no tips, no step chatter
@@ -188,18 +187,14 @@ export function useLab(health: Health | null) {
 
   const startSession = useCallback(async (procedureId: string) => {
     unlockAudio();
-    // who is doing the lab: LabScribe remembers each student's mistakes across sessions (Cognee)
-    const entered = window.prompt("Student name (LabScribe remembers your past mistakes):",
-      localStorage.getItem(STUDENT_KEY) ?? "");
-    if (entered === null) return;   // Cancel = don't start
-    const student = entered.trim();
-    localStorage.setItem(STUDENT_KEY, student);
+    // who is doing the lab: the signed-in student (the server takes it from the sign-in cookie; Cognee memory is per student)
+    const student = user?.role === "student" ? user.name : "";
     setS((x) => ({ ...x, error: null }));
     // camera permission FIRST: the session clock and the spoken intro only start once the camera prompt is answered
     // (if it's denied the session still starts - mock mode and Mark done work without a camera)
     if (!streamRef.current) await startCamera();
     try {
-      const sess = await post<LabSession>("/api/sessions", { procedure_id: procedureId, student });
+      const sess = await post<LabSession>("/api/sessions", { procedure_id: procedureId });
       sessionRef.current = sess;
       if (sess.focus_terms) setFocusTerms(sess.focus_terms.action, sess.focus_terms.objects);
       const first = sess.procedure.steps[0];
@@ -211,7 +206,7 @@ export function useLab(health: Health | null) {
     } catch (e) {
       setS((x) => ({ ...x, error: `Could not start the session: ${(e as Error).message}` }));
     }
-  }, [startCamera]);
+  }, [startCamera, user]);
 
   const endSession = useCallback(async () => {
     const sess = sessionRef.current;

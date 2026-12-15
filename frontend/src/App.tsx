@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { api, type Health } from "./api";
+import { api, post, type Health, type User } from "./api";
 import { hhmmss } from "./format";
 import { useLab } from "./lab";
 import { Icon, Logo, type IconName } from "./ui";
@@ -9,6 +9,7 @@ import LabSession from "./pages/LabSession";
 import Procedures from "./pages/Procedures";
 import Records from "./pages/Records";
 import SettingsPage from "./pages/Settings";
+import SignIn from "./pages/SignIn";
 
 export type Page = "live" | "procedures" | "records" | "instructor" | "settings";
 const NAV: { page: Page; label: string; icon: IconName }[] = [
@@ -20,8 +21,25 @@ const NAV: { page: Page; label: string; icon: IconName }[] = [
 ];
 const pageFromHash = (): Page => NAV.find((n) => location.hash === `#/${n.page}`)?.page ?? "live";
 
+// Demo sign-in gate: nothing (but the sign-in page) until a user is signed in (signed cookie on the server).
 export default function App() {
-  const [page, setPageState] = useState<Page>(pageFromHash);
+  const [user, setUser] = useState<User | null | undefined>(undefined);
+  useEffect(() => {
+    api<{ user: User | null }>("/api/auth/me").then((r) => setUser(r.user)).catch(() => setUser(null));
+  }, []);
+  if (user === undefined) return null;
+  if (!user) return <SignIn onSignedIn={(u) => { history.replaceState(null, "", u.role === "instructor" ? "#/instructor" : "#/live"); setUser(u); }} />;
+  return <Shell key={user.id} user={user} />;
+}
+
+// pages each role can open: students run sessions, start procedures and see their own records
+const STUDENT_PAGES: Page[] = ["live", "procedures", "records"];
+
+function Shell({ user }: { user: User }) {
+  const nav = user.role === "instructor" ? NAV : NAV.filter((n) => STUDENT_PAGES.includes(n.page))
+    .map((n) => (n.page === "records" ? { ...n, label: "My Lab Records" } : n));
+  const allowed = (p: Page) => nav.some((n) => n.page === p);
+  const [page, setPageState] = useState<Page>(() => (allowed(pageFromHash()) ? pageFromHash() : "live"));
   const [health, setHealth] = useState<Health | null>(null);
   const [muted, setMutedState] = useState(isMuted());
   const [recordId, setRecordId] = useState<string | null>(null);
@@ -32,14 +50,23 @@ export default function App() {
   const toggleSidebar = () => {
     setCollapsed((c) => { try { localStorage.setItem("labscribe-sidebar", c ? "open" : "closed"); } catch { /* ignore */ } return !c; });
   };
-  const lab = useLab(health);
+  const lab = useLab(health, user);
+  const signOut = async () => {
+    if (lab.session && !lab.session.ended_at && !confirm("End the running session and sign out?")) return;
+    if (lab.session && !lab.session.ended_at) await lab.endSession();
+    lab.stopCamera();
+    await post("/api/auth/signout").catch(() => {});
+    location.hash = "";
+    location.reload();   // clean slate for the next person
+  };
 
   const setPage = useCallback((p: Page) => {
+    if (!allowed(p)) p = "live";
     history.replaceState(null, "", `#/${p}`);
     setPageState(p);
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    const onHash = () => setPageState(pageFromHash());
+    const onHash = () => setPageState(allowed(pageFromHash()) ? pageFromHash() : "live");
     window.addEventListener("hashchange", onHash);
     const t = window.setInterval(() => setNow(Date.now()), 1000);
     return () => { window.removeEventListener("hashchange", onHash); window.clearInterval(t); };
@@ -61,7 +88,7 @@ export default function App() {
   const titles: Record<Page, string> = {
     live: sess?.procedure.title || "Lab session",
     procedures: "Procedure setup",
-    records: "Lab record",
+    records: user.role === "student" ? "My lab records" : "Lab record",
     instructor: "Instructor overview",
     settings: "Settings",
   };
@@ -75,7 +102,7 @@ export default function App() {
           <Icon name="chevron" size={15} />
         </button>
         <nav>
-          {NAV.map((item) => (
+          {nav.map((item) => (
             <button key={item.page} className={page === item.page ? "active" : ""} onClick={() => setPage(item.page)} title={item.label}>
               <Icon name={item.icon} />
               <span>{item.label}</span>
@@ -84,14 +111,19 @@ export default function App() {
           ))}
         </nav>
         <div className="sidebar-bottom">
-          <button className="manual-upload" onClick={() => setPage("procedures")} title="Feed in a lab manual">
+          <div className="user-chip" title={`Signed in as ${user.name} (${user.role})`}>
+            <span className={`user-avatar ${user.role}`}>{user.name.replace("Dr. ", "")[0]}</span>
+            <div><strong>{user.name}</strong><small>{user.role === "instructor" ? "Instructor" : "Student"}</small></div>
+            <button onClick={signOut} title="Sign out">Sign out</button>
+          </div>
+          {user.role === "instructor" && <button className="manual-upload" onClick={() => setPage("procedures")} title="Feed in a lab manual">
             <span><Icon name="upload" size={17} /></span>
             <div>
               <strong>Feed in a lab manual</strong>
               <small>Upload PDF or use a sample</small>
             </div>
             <Icon name="chevron" size={13} />
-          </button>
+          </button>}
           <div className="tip-card">
             <div className="tip-icon"><Icon name="spark" size={16} /></div>
             <strong>{health?.mock_mode ? "Mock mode" : "LabScribe tip"}</strong>
@@ -124,7 +156,8 @@ export default function App() {
               <Icon name="volume" size={16} />
               <span>Coach voice {muted ? "off" : "on"}</span>
             </button>
-            <button className="avatar" onClick={() => setPage("settings")} title="Settings">LS</button>
+            <span className="top-user">{user.name}</span>
+            <button className="signout-btn" onClick={signOut}>Sign out</button>
           </div>
         </header>}
         <div className="page-scroll">
@@ -133,7 +166,7 @@ export default function App() {
               openRecord={(id) => { setRecordId(id); setPage("records"); }} goProcedures={() => setPage("procedures")} />
           )}
           {page === "procedures" && (
-            <Procedures health={health} startSession={async (id) => { setPage("live"); await lab.startSession(id); }} />
+            <Procedures health={health} canEdit={user.role === "instructor"} startSession={async (id) => { setPage("live"); await lab.startSession(id); }} />
           )}
           {page === "records" && <Records selected={recordId} setSelected={setRecordId} />}
           {page === "instructor" && <Instructor openRecord={(id) => { setRecordId(id); setPage("records"); }} />}

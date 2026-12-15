@@ -25,7 +25,7 @@ const blankStep = (n: number): Step => ({ number: n, section: "", camera_checkab
 const renumber = (steps: Step[]) => steps.map((s, i) => ({ ...s, number: i + 1 }));
 const splitList = (v: string) => v.split(",").map((x) => x.trim()).filter(Boolean);
 
-export default function Procedures({ health, startSession }: { health: Health | null; startSession: (procedureId: string) => Promise<void> }) {
+export default function Procedures({ health, startSession, canEdit = true }: { health: Health | null; startSession: (procedureId: string) => Promise<void>; canEdit?: boolean }) {
   const [items, setItems] = useState<ProcedureSummary[] | null>(null);
   const [view, setView] = useState<View>("upload");
   const [editing, setEditing] = useState<Editing | null>(null);
@@ -102,6 +102,29 @@ export default function Procedures({ health, startSession }: { health: Health | 
   };
 
   const stepNo = view === "upload" ? 1 : view === "processing" ? 2 : 3;
+  if (!canEdit) {
+    // students: start an approved procedure (building and editing procedures is the instructor's job)
+    return (
+      <div className="page-container setup-page">
+        <PageHeading kicker="PROCEDURES" title="Choose a lab to run" sub="Your instructor prepared these procedures. Start one and LabScribe guides you step by step." />
+        {error && <Notice tone="error" onClose={() => setError(null)}>{error}</Notice>}
+        <section className="card saved-list">
+          <div className="section-title"><div><span>LIBRARY</span><h2>Approved procedures</h2></div><small>{items?.length ?? 0}</small></div>
+          {(items ?? []).map((p) => (
+            <div className="saved-row" key={p.procedure_id}>
+              <div className="saved-icon"><Icon name="file" size={16} /></div>
+              <div className="saved-copy">
+                <strong>{p.title}</strong>
+                <small>{p.step_count} steps · {p.safety_step_count} safety-critical</small>
+              </div>
+              <button className="primary small" onClick={() => startSession(p.procedure_id)}><Icon name="play" size={12} /> Start session</button>
+            </div>
+          ))}
+          {items && !items.length && <p>No procedures yet. Ask your instructor to publish one.</p>}
+        </section>
+      </div>
+    );
+  }
   return (
     <div className="page-container setup-page">
       <PageHeading kicker="PROCEDURE BUILDER" title="Prepare a new lab session" sub="Turn any lab manual into a guided, camera-ready procedure."

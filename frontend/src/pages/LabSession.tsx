@@ -153,7 +153,9 @@ export default function LabSession({ lab, health, openRecord, goProcedures, mute
             <span aria-hidden>🧠</span>
             <div>
               <strong>{lab.headsUp.text}</strong>
-              {lab.headsUp.memory[0] && <small>From your last session: {lab.headsUp.memory[0].replace(/^Student \S+ made an? /, "")}</small>}
+              {lab.headsUp.note && <em className="heads-up-note">{lab.headsUp.note}</em>}
+              {lab.headsUp.memory[0] && !lab.headsUp.memory[0].startsWith("Instructor note") &&
+                <small>From your last session: {lab.headsUp.memory[0].replace(/^Student \S+ made an? /, "")}</small>}
             </div>
             <button onClick={lab.dismissHeadsUp} aria-label="Dismiss">✕</button>
           </div>

@@ -98,6 +98,7 @@ export interface SessionEvent {
   feedback_id?: string;
   memory?: string[];        // heads_up: the remembered sentence(s) from Cognee that caused it
   safety?: string | null;   // heads_up: a safety note from the lab dataset, if one applies
+  note?: string | null;     // heads_up: "Note from Dr. Lee: ..." (instructor note saved in the student's memory)
 }
 export interface HeadsUp { step: number; voice: string; memory: string[]; safety: string | null; time: string }
 export interface ScribeResult {
@@ -171,3 +172,32 @@ export const post = <T>(path: string, body?: unknown, method = "POST") =>
     headers: { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+
+// ---------- demo sign-in + instructor dashboard ----------
+export interface User { id: string; name: string; role: "student" | "instructor" }
+export interface Memory {
+  kind: "mistake" | "note" | "other";
+  step: number | null;
+  text: string;
+  type?: string;
+  instruction?: string;
+  detail?: string;
+  author?: string;
+  note?: string;
+  created_at?: string;
+}
+export interface RosterSession { session_id: string; started_at: string; ended_at: string | null; complete: boolean; title: string; mistakes: number }
+export interface RosterStudent extends User {
+  sessions: number;
+  mistakes: number;
+  notes: number;
+  status: "New" | "Improving" | "Repeat habit";
+  memories: Memory[];
+  session_list: RosterSession[];
+}
+export interface Insights {
+  lines: string[];
+  per_student: { dataset: string; text: string }[];
+  memories: { dataset: string; text: string }[];
+  by_step: { step: number; instruction: string; students: string[]; count: number }[];
+}

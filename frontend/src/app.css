@@ -269,3 +269,68 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .heads-up-pop small { display: block; margin-top: 4px; font-size: 12px; line-height: 1.35; color: #7a5a14; }
 .heads-up-pop button { border: 0; background: transparent; color: #7a5a14; cursor: pointer; font-size: 14px; padding: 2px 4px; }
 @keyframes heads-up-in { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* ---------- demo sign-in ---------- */
+.signin-page { min-height: 100vh; display: grid; place-items: center; background: linear-gradient(160deg, #e9f6f3, #f7faf9); padding: 32px; }
+.signin-card { width: min(460px, 100%); background: #fff; border-radius: 18px; padding: 32px; box-shadow: 0 20px 50px rgba(15, 60, 50, 0.12); }
+.signin-brand { font-weight: 700; color: #1f6f5c; display: flex; gap: 8px; align-items: center; }
+.signin-card h1 { font-size: 24px; margin: 14px 0 6px; }
+.signin-sub { color: #5b6b67; font-size: 14px; margin: 0 0 18px; }
+.signin-card h2 { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #6d7d79; margin: 16px 0 8px; }
+.signin-list { display: grid; gap: 8px; }
+.signin-list button { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid #dfe9e6; border-radius: 12px; background: #fbfdfc; cursor: pointer; text-align: left; }
+.signin-list button:hover:not(:disabled) { border-color: #3aa189; background: #f0faf7; }
+.signin-list strong { display: block; font-size: 15px; }
+.signin-list small { color: #6d7d79; font-size: 12px; }
+.signin-list em { margin-left: auto; font-size: 12px; color: #3aa189; }
+.signin-avatar { width: 34px; height: 34px; border-radius: 50%; background: #d8efeb; color: #1f6f5c; display: inline-grid; place-items: center; font-weight: 700; flex: none; }
+.signin-avatar.instructor { background: #e4e3f7; color: #4b46a3; }
+.signin-avatar.small { width: 26px; height: 26px; font-size: 12px; margin-right: 6px; }
+.signin-error { color: #b3261e; font-size: 13px; }
+.signin-note { margin: 20px 0 0; font-size: 12px; color: #6d7d79; border-top: 1px solid #edf2f0; padding-top: 12px; }
+.user-chip { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 12px; background: #f2f7f5; margin-bottom: 10px; }
+.user-chip div { flex: 1; min-width: 0; }
+.user-chip strong { display: block; font-size: 13px; }
+.user-chip small { font-size: 11px; color: #6d7d79; }
+.user-chip button { border: 0; background: transparent; color: #1f6f5c; font-size: 12px; cursor: pointer; text-decoration: underline; }
+.user-avatar { width: 28px; height: 28px; border-radius: 50%; background: #d8efeb; color: #1f6f5c; display: grid; place-items: center; font-weight: 700; flex: none; }
+.user-avatar.instructor { background: #e4e3f7; color: #4b46a3; }
+.sidebar.collapsed .user-chip div, .sidebar.collapsed .user-chip button { display: none; }
+.top-user { font-weight: 600; font-size: 13px; color: #24423b; }
+.signout-btn { border: 1px solid #dfe9e6; background: #fff; border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer; }
+.heads-up-pop .heads-up-note { display: block; margin-top: 6px; font-style: normal; font-weight: 600; color: #4b46a3; font-size: 13px; }
+
+/* ---------- instructor dashboard ---------- */
+.instructor-page .card { margin-bottom: 16px; }
+.roster-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.roster-table th { text-align: left; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: #6d7d79; padding: 8px; border-bottom: 1px solid #edf2f0; }
+.roster-table td { padding: 10px 8px; border-bottom: 1px solid #f2f5f4; }
+.roster-table tbody tr { cursor: pointer; }
+.roster-table tbody tr:hover { background: #f6fbf9; }
+.status-badge { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; }
+.badge-new { background: #eef1f0; color: #5b6b67; }
+.badge-improving { background: #dff4ea; color: #1d6b48; }
+.badge-repeat { background: #fde8d9; color: #9a4a12; }
+.link-btn { border: 0; background: transparent; color: #1f6f5c; cursor: pointer; font-size: 13px; padding: 4px 0; display: inline-flex; gap: 4px; align-items: center; }
+.link-btn.back { margin-bottom: 10px; }
+.instructor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 1000px) { .instructor-grid { grid-template-columns: 1fr; } }
+.bar-row { display: grid; grid-template-columns: 210px 1fr 24px; gap: 10px; align-items: center; padding: 6px 0; }
+.bar-label { font-size: 13px; font-weight: 600; }
+.bar-label small { display: block; font-weight: 400; color: #6d7d79; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar-track { height: 12px; background: #eef4f2; border-radius: 6px; overflow: hidden; }
+.bar-track i { display: block; height: 100%; background: #3aa189; border-radius: 6px; }
+.insight-line { font-size: 14px; line-height: 1.45; margin: 8px 0; }
+.used-memories { margin-top: 8px; padding: 10px; background: #f7faf9; border-radius: 10px; font-size: 12.5px; }
+.used-memories small { display: block; color: #6d7d79; text-transform: uppercase; letter-spacing: 0.05em; font-size: 10.5px; margin: 6px 0 2px; }
+.used-memories p { margin: 4px 0; }
+.used-memories code, .student-detail code { background: #eef4f2; border-radius: 4px; padding: 1px 4px; font-size: 11px; }
+.memory-step { margin: 12px 0; }
+.memory-step > strong { font-size: 13.5px; }
+.memory-item { margin: 6px 0 0; font-size: 13.5px; line-height: 1.4; }
+.type-chip { font-size: 11px; font-weight: 600; background: #fde8d9; color: #9a4a12; border-radius: 6px; padding: 1px 6px; margin-right: 4px; }
+.type-chip.note { background: #e4e3f7; color: #4b46a3; }
+.note-form { display: flex; gap: 8px; flex-wrap: wrap; }
+.note-form select { max-width: 320px; }
+.note-form input { flex: 1; min-width: 220px; padding: 8px 10px; border: 1px solid #dfe9e6; border-radius: 8px; }
+.muted { color: #6d7d79; font-size: 13px; }
