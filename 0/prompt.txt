@@ -1,0 +1,129 @@
+connect github repo https://github.com/ashwini-anantharaman/hackathonagentic.git
+
+---
+
+pip install openai opencv-python streamlit python-dotenv
+
+---
+
+python -c "import cv2; c=cv2.VideoCapture(0); print('camera works:', c.read()[0])"
+
+---
+
+npm install -g snyk
+
+---
+
+snyk auth
+
+---
+
+mode
+
+---
+
+https://docs.google.com/document/d/REDACTED/edit?usp=drivesdk
+
+---
+
+https://github.com/espmaguilar/LaunchPad.git, whats the difference between thee workspace and the workspace-new-features branch
+
+---
+
+copy the workspace branch code into labscribe 2.0
+
+---
+
+git ls-files | grep .env
+
+---
+
+entire enable        # pick Cursor
+entire status
+
+---
+
+<pasted_content id="5454">
+Do these 3 things:
+
+Connect to Entire online
+Install the Entire GitHub App on your repo
+Run entire login
+Run entire repo mirror add
+First commit and push
+git add .
+git commit -m "Import camera step-tracker from LabScribe (my Nov 2026 project) + enable Entire"
+git push
+First checkpoint: ask Cursor's AI for one tiny change (like "add a script that prints the steps in manual.txt"), then:
+git add . && git commit -m "Add step printer"
+entire checkpoint list
+git push
+</pasted_content id="5454">
+
+---
+
+done
+
+---
+
+Create a data/ folder with two files. data/manual.txt: a 5-step lab procedure called "Preparing a Dilution" (1. Put on gloves. 2. Place an empty beaker on the table. 3. Pour 50 mL of water into the beaker. 4. Add 5 drops of dye. 5. Stir and label the beaker.) data/safety_notes.txt: a short note listing common student mistakes: skipping gloves, adding dye before water, forgetting to label. Then add print_steps.py that prints the steps from manual.txt.
+
+---
+
+<pasted_content id="5454">
+Do these steps in order and stop to tell me if anything fails:
+
+Run entire enable --agent claude-code so this project's Claude Code sessions get Entire checkpoints.
+Commit the data/ files and print_steps.py with the message "Add lab manual, safety notes, and step printer". Make sure .env is not committed (git ls-files | grep -E '(^|/)\.env$' must print nothing). Push.
+Set up Cognee: make sure a Python venv exists (create .venv if not), activate it, run pip install cognee, then cognee-cli demo to confirm the install works.
+Check that .env has LLM_PROVIDER and LLM_API_KEY set. Do not print or show the key value. If they're missing, stop and tell me so I can add the key myself.
+Create memory_app.py using Cognee's remember and recall, with two commands: load (loads every file in data/ into a dataset called "lab", prefixing each with "Source: <filename>") and ask "<question>" (runs cognee.recall and prints the results).
+Run python memory_app.py load. Then, in a separate new process, run python memory_app.py ask "What mistakes do students commonly make in the dilution lab?" and show me the answer. It should mention gloves, dye before water or labeling.
+Commit memory_app.py and push.
+</pasted_content id="5454">
+
+---
+
+Yes, run conda clean --all -y, plus pip cache purge and npm cache clean --force for extra space. Then continue from step 3.
+
+---
+
+done?
+
+---
+
+ok resume
+
+---
+
+Keep going. If the install fails, or is still compiling at 11:25, recreate .venv with Python 3.12 (python3.12 -m venv .venv, or install 3.12 with brew install python@3.12 if needed) and retry pip install cognee. Once it installs, continue with steps 4–7. If .env is missing LLM_API_KEY, stop and tell me instead of asking me to paste the key.
+
+---
+
+I added the LLM and embedding settings to .env. Don't print them. Continue with steps 5–7. If Cognee errors on the LLM endpoint, try LLM_ENDPOINT without the trailing /v1, then try model "openai/deepseek/deepseek-v3" instead.
+
+---
+
+<task-notification>
+<task-id>bddd1dtta</task-id>
+<tool-use-id>toolu_01DPvkRuYuUjUQ95MXb9SQJU</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-ashwinianantharaman-Desktop-labscribe-2-0/8e8983cd-928d-4b39-8817-4365188e4522/tasks/bddd1dtta.output</output-file>
+<status>completed</status>
+<summary>Background command "Wait until the install finishes or it is 11:25" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+❯ [⧉ In .env] 5–7
+
+---
+
+Fixed the key lines and added SYSTEM_ROOT_DIRECTORY and DATA_ROOT_DIRECTORY. Add .cognee_system/ and .cognee_data/ to .gitignore. For embeddings I'm using EMBEDDING_PROVIDER="fastembed", which runs locally, so no embedding endpoint or key is needed. Confirm that's set, then rerun load, then ask in a fresh process, then commit and push memory_app.py.
+
+---
+
+Yes, set LLM_MODEL to openai/deepseek/deepseek-v4.1-flash, then rerun load, ask in a fresh process, and commit and push.
+
+---
+
+Switched .env to Anthropic (LLM_PROVIDER, LLM_MODEL, LLM_API_KEY) and removed LLM_ENDPOINT. Don't print the key. Confirm the embedding settings are still fastembed, then rerun load, ask in a fresh process, and commit and push.
