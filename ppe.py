@@ -7,7 +7,7 @@ import config
 
 def detect(image_bytes, required):
     """Return the raw Rekognition DetectProtectiveEquipment response."""
-    if config.MOCK_MODE:
+    if config.NO_AWS:
         return mock_response(required)
     from aws_clients import rekognition
 

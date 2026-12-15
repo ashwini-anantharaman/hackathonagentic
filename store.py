@@ -53,7 +53,7 @@ def _wrap(fn):
 
 # ---------------- procedures ----------------
 def save_procedure(proc):
-    if config.MOCK_MODE:
+    if config.NO_AWS:
         with _lock:
             items = [p for p in _mock_load("procedures") if p["procedure_id"] != proc["procedure_id"]]
             _mock_save("procedures", items + [proc])
@@ -74,7 +74,7 @@ def plain(obj):
 
 
 def get_procedure(procedure_id):
-    if config.MOCK_MODE:
+    if config.NO_AWS:
         with _lock:
             return next((p for p in _mock_load("procedures") if p["procedure_id"] == procedure_id), None)
     return plain(_wrap(lambda: _table().get_item(Key={"procedure_id": procedure_id}).get("Item")))
@@ -82,7 +82,7 @@ def get_procedure(procedure_id):
 
 def list_procedures():
     """Newest first."""
-    if config.MOCK_MODE:
+    if config.NO_AWS:
         with _lock:
             items = _mock_load("procedures")
     else:
@@ -100,7 +100,7 @@ def list_procedures():
 
 
 def delete_procedure(procedure_id):
-    if config.MOCK_MODE:
+    if config.NO_AWS:
         with _lock:
             _mock_save("procedures", [p for p in _mock_load("procedures") if p["procedure_id"] != procedure_id])
         return

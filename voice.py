@@ -27,7 +27,7 @@ def clean(text):
 
 
 def provider():
-    return "elevenlabs" if config.ELEVENLABS_API_KEY else "polly"
+    return "elevenlabs" if config.ELEVENLABS_API_KEY else ("browser" if config.NO_AWS else "polly")
 
 
 def _cache_get(key):
@@ -102,8 +102,8 @@ def mp3_for(text):
             return audio, text
         except VoiceUnavailable as e:
             print(f"[voice] {e} - falling back to Polly")
-    if config.MOCK_MODE:
-        raise VoiceUnavailable("mock mode")
+    if config.NO_AWS:
+        raise VoiceUnavailable("no AWS (Polly off): the browser speaks instead")
     key = _key(config.POLLY_VOICE_ID, config.POLLY_ENGINE, text)  # same key format as before: old cache still valid
     audio = _cache_get(key)
     if audio:

@@ -57,6 +57,11 @@ def slug(name):
 
 
 # ---------------- Bedrock ----------------
+def _source(extra=""):
+    name = "Anthropic" if config.MODEL_PROVIDER == "anthropic" else "Amazon Bedrock"
+    return f"{name} ({config.BEDROCK_MODEL_ID}{extra})"
+
+
 def _converse(messages):
     from aws_clients import bedrock
 
@@ -94,7 +99,7 @@ def ai_extract(text):
             data = _parse(out)
             if not data["steps"]:
                 raise NoStepsFound("Bedrock found no procedure steps in this document")
-            return data, f"Amazon Bedrock ({config.BEDROCK_MODEL_ID})"
+            return data, _source()
         except (ValueError, json.JSONDecodeError) as e:
             messages += [
                 {"role": "assistant", "content": [{"text": out}]},
@@ -105,7 +110,7 @@ def ai_extract(text):
             data = _parse(out)
             if not data["steps"]:
                 raise NoStepsFound("Bedrock found no procedure steps in this document")
-            return data, f"Amazon Bedrock ({config.BEDROCK_MODEL_ID}, after 1 retry)"
+            return data, _source(", after 1 retry")
     except (ValueError, json.JSONDecodeError) as e:
         raise ProcedureError(f"Bedrock did not return valid JSON after a retry: {e}")
     except (ClientError, BotoCoreError) as e:

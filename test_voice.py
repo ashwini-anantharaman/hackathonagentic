@@ -24,7 +24,7 @@ def fake_urlopen(req, timeout=0):
 
 # 1. ElevenLabs used when a key is set: right URL (voice id), key header, model; result cached
 urllib.request.urlopen = fake_urlopen
-config.MOCK_MODE, config.ELEVENLABS_API_KEY, config.ELEVENLABS_VOICE_ID = False, "test-key", "dmWfLQZJq7wNPv9WmtiM"
+config.MOCK_MODE, config.NO_AWS, config.ELEVENLABS_API_KEY, config.ELEVENLABS_VOICE_ID = False, False, "test-key", "dmWfLQZJq7wNPv9WmtiM"
 audio, text = voice.mp3_for("  Step 1 complete.  ")
 assert audio == b"ELEVEN-MP3" and text == "Step 1 complete." and voice.provider() == "elevenlabs"
 req = calls[0]
@@ -41,10 +41,11 @@ urllib.request.urlopen = failing
 voice._polly = lambda text: b"POLLY-MP3"
 assert voice.mp3_for("A new phrase.")[0] == b"POLLY-MP3"
 
-# 3. No key -> Polly; mock mode without key -> unavailable (browser speech)
+# 3. No key -> Polly; no-AWS mode without key -> unavailable (browser speech)
 config.ELEVENLABS_API_KEY = ""
 assert voice.provider() == "polly" and voice.mp3_for("Another phrase.")[0] == b"POLLY-MP3"
-config.MOCK_MODE = True
+config.MOCK_MODE = config.NO_AWS = True   # mock mode or MODEL_PROVIDER=anthropic: no Polly
+assert voice.provider() == "browser"
 try:
     voice.mp3_for("Mock phrase.")
     raise AssertionError("expected VoiceUnavailable")

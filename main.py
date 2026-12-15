@@ -68,6 +68,8 @@ def health():
         "ok": config.MOCK_MODE or not missing,
         "app": "LabScribe",
         "mock_mode": config.MOCK_MODE,
+        "model_provider": config.MODEL_PROVIDER,
+        "no_aws": config.NO_AWS,
         "region": config.AWS_REGION,
         "model": config.BEDROCK_MODEL_ID,
         "vision_model": vision.active_model(),

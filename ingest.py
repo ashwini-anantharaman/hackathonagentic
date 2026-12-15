@@ -27,7 +27,7 @@ def utc_timestamp(epoch=None):
 def store_pdf(pdf_bytes, prefix):
     """Save the original PDF (S3, or mock_data/ in MOCK_MODE). Returns its key."""
     key = f"{prefix}{utc_timestamp()}.pdf"
-    if config.MOCK_MODE:
+    if config.NO_AWS:
         import store
 
         path = store.mock_path(key)
@@ -75,7 +75,7 @@ def pypdf_text(pdf_bytes):
 def extract_text(pdf_bytes, key):
     """Returns (text, method, warning)."""
     warning = None
-    if not config.MOCK_MODE:
+    if not config.NO_AWS:
         try:
             text = _textract(key)
             if text.strip():
@@ -90,4 +90,4 @@ def extract_text(pdf_bytes, key):
         raise IngestError(f"Could not read the PDF: {e}")
     if not text.strip():
         raise IngestError("No text found in the PDF (scanned image PDFs need Textract).")
-    return text, "pypdf" + (" (mock mode)" if config.MOCK_MODE else ""), warning
+    return text, "pypdf" + ((" (mock mode)" if config.MOCK_MODE else " (no AWS)") if config.NO_AWS else ""), warning

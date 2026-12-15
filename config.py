@@ -20,6 +20,18 @@ S3_BUCKET = _env("S3_BUCKET")
 # mock scribe lines (later phases).
 MOCK_MODE = os.getenv("MOCK_MODE", "false").strip().lower() in ("1", "true", "yes")
 
+# --- Model provider ---
+# "bedrock" (default) or "anthropic": every text + vision call goes to the Anthropic API (anthropic_client.py)
+# with ANTHROPIC_MODEL and LLM_API_KEY from .env. Same prompts and JSON parsing either way.
+MODEL_PROVIDER = _env("MODEL_PROVIDER", "bedrock").lower()
+ANTHROPIC_MODEL = _env("ANTHROPIC_MODEL", "claude-haiku-5-5")
+ANTHROPIC_API_KEY = _env("LLM_API_KEY")
+if MODEL_PROVIDER == "anthropic":
+    BEDROCK_MODEL_ID = ANTHROPIC_MODEL  # labels, /api/health and "model configured" checks show the real model
+# NO_AWS: nothing else touches AWS either - pypdf instead of Textract, local JSON (mock_data/) instead of
+# DynamoDB/S3, browser speechSynthesis (or ElevenLabs) instead of Polly. True in MOCK_MODE and with Anthropic.
+NO_AWS = MOCK_MODE or MODEL_PROVIDER == "anthropic"
+
 # --- Storage ---
 PROCEDURES_TABLE = "labscribe-procedures"   # PK procedure_id
 MANUALS_PREFIX = "labscribe/manuals/"       # S3: uploaded lab manual PDFs
@@ -105,5 +117,7 @@ MAX_VOICE_CHARS = 400
 
 def missing_settings():
     """Names of required .env settings that are empty."""
+    if MODEL_PROVIDER == "anthropic":
+        return [] if ANTHROPIC_API_KEY else ["LLM_API_KEY"]
     required = {"AWS_REGION": AWS_REGION, "BEDROCK_MODEL_ID": BEDROCK_MODEL_ID, "S3_BUCKET": S3_BUCKET}
     return [k for k, v in required.items() if not v]

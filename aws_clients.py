@@ -8,7 +8,12 @@ session = boto3.session.Session(region_name=config.AWS_REGION)
 
 rekognition = session.client("rekognition")
 s3 = session.client("s3")
-bedrock = session.client("bedrock-runtime")
+if config.MODEL_PROVIDER == "anthropic":
+    from anthropic_client import AnthropicConverse
+
+    bedrock = AnthropicConverse()  # same converse() interface, Anthropic API behind it
+else:
+    bedrock = session.client("bedrock-runtime")
 polly = session.client("polly")
 textract = session.client("textract")
 dynamodb = session.resource("dynamodb")
