@@ -76,7 +76,8 @@ export function useLab(health: Health | null, user: User | null = null) {
       if (e.type === "mistake" || e.type === "possible_skip") msgs.push({ from: "ai", text: e.voice, kind: "mistake", feedbackId: e.feedback_id });
     }
     const offer = evs.find((e) => e.type === "confused_offer");
-    if (offer) setTimeout(() => setS((x) => ({ ...x, confusedOffer: offer.step ?? null })), 0);
+    // "Feeling confused?" comes delay_ms after the mistake / heads-up that triggered it (shown only if still on that step)
+    if (offer) setTimeout(() => setS((x) => ({ ...x, confusedOffer: offer.step ?? null })), offer.delay_ms ?? 0);
     if (msgs.length) setTimeout(() => pushChat(msgs), 0);
     setS((x) => ({
       ...x,

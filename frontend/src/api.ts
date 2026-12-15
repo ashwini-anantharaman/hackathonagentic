@@ -98,6 +98,7 @@ export interface SessionEvent {
   feedback_id?: string;
   memory?: string[];        // heads_up: the remembered sentence(s) from Cognee that caused it
   safety?: string | null;   // heads_up: a safety note from the lab dataset, if one applies
+  delay_ms?: number;        // confused_offer: show it this long after it arrives
   note?: string | null;     // heads_up: "Note from Dr. Lee: ..." (instructor note saved in the student's memory)
 }
 export interface HeadsUp { step: number; voice: string; memory: string[]; safety: string | null; time: string }

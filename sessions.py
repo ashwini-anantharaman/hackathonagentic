@@ -125,6 +125,7 @@ def _heads_up(s, step):
             item = {**res, "time": utc_timestamp()}
             s["heads_ups"].append(item)
             _say(s, "heads_up", res["voice"], step=res["step"], memory=res["memory"], safety=res["safety"], note=res.get("note"))
+            _offer_help_soon(s, res["step"])
         finally:
             s["busy"].release()
 
@@ -367,6 +368,7 @@ def apply_check(s, r, now, judge=None):
             s["feedback"].append(fb)
             _remember(s, fb)
             _say(s, "mistake", matcher.voice_for_mistake(r), feedback_id=fb["id"])
+            _offer_help_soon(s, fb['step'])
     else:
         s["mistake_streak"] = {"type": None, "count": 0}
 
@@ -608,6 +610,7 @@ def _check_off_track(s, now):
     _remember(s, fb)
     _say(s, "mistake", f"Hold on — that looks like step {o['number']}. Let's finish step {c['number']} first: "
                        f"{c['instruction']}", feedback_id=fb["id"])
+    _offer_help_soon(s, fb['step'])
 
 
 def _can_confirm(s):
@@ -722,9 +725,24 @@ def scribe_frames(sid, frames, now=None, motion="", speaking=False):
 
 
 # ---------------- "Feeling confused?" ----------------
-def _maybe_offer_help(s, now):
-    """Still on the same camera step after CONFUSED_AFTER_SECONDS -> offer a breakdown (once per step)."""
+def _offer_help_soon(s, step_no):
+    """A mistake card or a memory heads-up just appeared on this step -> "Feeling confused?" CONFUSED_DELAY_SECONDS
+    later (user, 2026-12-15). The browser waits the delay and only shows it if the student is still on that step.
+    Once per step (declined = never again for that step)."""
     if s["current"] >= len(s["procedure"]["steps"]):
+        return
+    step = s["procedure"]["steps"][s["current"]]
+    if step["number"] != step_no or _is_paper(step) or step["number"] in s["confused"] or s.get("breakdown"):
+        return
+    s["confused"][step["number"]] = "offered"
+    s["events"].append({"type": "confused_offer", "voice": "", "step": step["number"],
+                        "delay_ms": int(config.CONFUSED_DELAY_SECONDS * 1000)})
+
+
+def _maybe_offer_help(s, now):
+    """Optional idle trigger: still on the same camera step after CONFUSED_AFTER_SECONDS (0 = off, the default:
+    the offer now follows a mistake or a heads-up, see _offer_help_soon)."""
+    if not config.CONFUSED_AFTER_SECONDS or s["current"] >= len(s["procedure"]["steps"]):
         return
     step = s["procedure"]["steps"][s["current"]]
     if _is_paper(step) or step["number"] in s["confused"]:
@@ -895,6 +913,7 @@ def log_mistake(sid, now=None):
         _remember(s, fb)
         _say(s, "mistake", f"Hold on — {what[0].lower() + what[1:]} Let's finish step {c['number']} first: {c['instruction']}",
              feedback_id=fb["id"])
+        _offer_help_soon(s, fb['step'])
         return public(s, len(s["transcript"]), _drain(s))
 
 

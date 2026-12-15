@@ -88,7 +88,10 @@ FINISH_MIN_CONFIDENCE = 0.55       # vision finish check must say done at least 
 IN_PROGRESS_MIN_CONFIDENCE = 0.55  # matcher "in_progress" this sure is also sent to the vision finish check
 MISTAKE_CHECKS = int(_env("MISTAKE_CHECKS", "1"))  # confident detections of the same mistake before a card (was 2: cards came ~a minute late in the demo)
 SKIP_CHECKS = 2                 # consecutive "next_step_detected" before "Possible skipped step"
-CONFUSED_AFTER_SECONDS = int(_env("CONFUSED_AFTER_SECONDS", "10"))  # demo: 10 s (was 25)  # on a camera step this long -> "Feeling confused?"
+# "Feeling confused?" comes CONFUSED_DELAY_SECONDS after a mistake card or a memory heads-up on the step (user, 2026-12-15).
+# The old idle trigger (on a camera step this long) is off by default: set CONFUSED_AFTER_SECONDS (e.g. 25) to bring it back.
+CONFUSED_DELAY_SECONDS = float(_env("CONFUSED_DELAY_SECONDS", "5"))
+CONFUSED_AFTER_SECONDS = int(_env("CONFUSED_AFTER_SECONDS", "0"))
 MAX_SUBSTEPS = 5                # a confused step is split into 2..MAX_SUBSTEPS sub-steps
 SUBSTEP_MIN_CONFIDENCE = 0.5    # focused check confidence needed to tick a sub-step
 CHECK_HISTORY = 40              # matcher results kept per session (debugging + lab record)

@@ -124,7 +124,9 @@ after each one with test steps for the user.
   mid-session ends + restarts after confirm -, full-bleed camera, Scribe overlay, floating Undo/Mark done/camera
   controls, steps drawer, coach chat = tips + step messages + mistake cards + Q&A), collapsible sidebar with
   "Feed in a lab manual". Chat log lives in `useLab` so it survives page changes.
-- [x] "Feeling confused?" (`breakdown.py`, `POST /api/sessions/{id}/confused {yes}`): on a camera step for
+- [x] "Feeling confused?" (`breakdown.py`, `POST /api/sessions/{id}/confused {yes}`): since 2026-12-15 (user) it comes
+  CONFUSED_DELAY_SECONDS (5) after a mistake card or memory heads-up on the step (`sessions._offer_help_soon`, event
+  `delay_ms`, browser waits; once per step); the idle trigger below is off unless CONFUSED_AFTER_SECONDS is set. Was: on a camera step for
   CONFUSED_AFTER_SECONDS (10 for the demo, was 25; env-overridable) -> `confused_offer` event -> pop-up. No = never again for that
   step. Yes = Bedrock splits the step into 2-5 sub-steps each with its own camera check (last one = the step's
   done-condition); the session checks the current sub-step with `matcher.confirm_done` instead of the matcher;

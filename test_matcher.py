@@ -38,7 +38,8 @@ s = sessions.start(PROC)
 res = run(s, 17)
 events = [e for r in res for e in r["state"]["events"]]
 kinds = [e["type"] for e in events]
-assert kinds == ["step_done", "step_done", "mistake", "step_done", "step_done", "step_done", "complete"], kinds
+# a mistake card is followed by the "Feeling confused?" offer (shown 5 s later in the browser)
+assert kinds == ["step_done", "step_done", "mistake", "confused_offer", "step_done", "step_done", "step_done", "complete"], kinds
 assert events[0]["voice"].startswith("Step 1 complete. Next: Fill the clear cup")
 mistake_ev = events[2]
 assert mistake_ev["voice"] == ("Hold on — you poured vinegar before adding the food coloring. "

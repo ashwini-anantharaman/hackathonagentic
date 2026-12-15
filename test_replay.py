@@ -150,4 +150,14 @@ s, first, n = sample_prep_step2([])
 st = sessions.log_mistake(s["session_id"])
 assert len(s["feedback"]) == 1 and s["feedback"][0]["mistake_type"] == "wrong_order" and s["feedback"][0]["step"] == 2
 assert any(e["type"] == "mistake" for e in st["events"]), st["events"]
+# "Feeling confused?" follows a mistake card by CONFUSED_DELAY_SECONDS (once per step), never a clean run
+offers = lambda s: [e for e in s["events"] if e["type"] == "confused_offer"]
+s, first, n = sample_prep_step2([])
+assert not offers(s), offers(s)
+s, first, n = sample_prep_step2(["Holding up an iPhone to take a photo.", "Picking up a set of car keys from the desk."])
+o = offers(s)
+assert len(o) == 1 and o[0]["step"] == 2 and o[0]["delay_ms"] == int(config.CONFUSED_DELAY_SECONDS * 1000) == 5000, o
+s, first, n = sample_prep_step2([])
+st = sessions.log_mistake(s["session_id"])          # the M key path too
+assert [e["step"] for e in st["events"] if e["type"] == "confused_offer"] == [2], st["events"]
 print("all replay checks passed")
