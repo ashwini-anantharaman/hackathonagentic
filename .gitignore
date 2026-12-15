@@ -15,3 +15,4 @@ session_logs/
 .cognee_data/
 .session_secret
 .playwright-mcp/
+session_logs_archive/
