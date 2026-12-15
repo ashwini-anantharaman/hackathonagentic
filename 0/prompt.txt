@@ -1,0 +1,186 @@
+Create a new demo procedure called "Sample Prep" with these 5 steps: 1. Put on your safety gear (headphones). 2. Twist the water bottle cap open. 3. Open the snack wrapper. 4. Take a photo of your setup with your phone. 5. Close the water bottle cap. Make a PDF of it using the existing demo PDF tools, load it into LabScribe as an approved procedure (mark step 1 as needing PPE), and set it as the default demo. Then replace data/manual.txt with these steps and rewrite data/safety_notes.txt with common mistakes: starting without safety gear, opening the reagent (snack) before the solvent (water bottle), forgetting to record results, and leaving the bottle open. Clear the Cognee "lab" dataset and reload it.
+
+---
+
+run the local hsot
+
+---
+
+<task-notification>
+<task-id>bxn06j2d4</task-id>
+<tool-use-id>toolu_01Qz56XZJxtHzLpSELPsPKRF</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-ashwinianantharaman-Desktop-labscribe-2-0/b8852af0-cc2d-41bb-9450-063d7b34e513/tasks/bxn06j2d4.output</output-file>
+<status>completed</status>
+<summary>Background command "Start the LabScribe server on localhost:8000" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+ok i did something and then ended the session. now i want to check if memory was saved. what do i do
+
+---
+
+how do i restartit myself
+
+---
+
+i did cd "/Users/ashwinianantharaman/Desktop/labscribe 2.0"
+.venv/bin/uvicorn main:app --port 8000 and the site is not reloading
+
+---
+
+<pasted_content id="5454">
+lti_tenant=enabled (default (no env vars set)) [get_authenticated_user]
+INFO:     127.0.0.1:52301 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52305 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52301 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52301 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52301 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52307 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52301 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52310 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52301 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52301 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52301 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52311 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52301 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52313 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52301 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52301 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52301 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52318 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52301 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52322 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52301 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52301 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52301 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52323 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52325 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52327 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52325 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52325 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52329 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52331 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52333 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52331 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52331 - "GET /api/sessions HTTP/1.1" 200 OK
+
+</pasted_content id="5454">
+
+---
+
+its asking fro camera persmission, i gave it, and its still doing something
+
+---
+
+'/Users/ashwinianantharaman/Desktop/Screenshot 2026-12-15 at 12.54.43 PM.png' it keeps saying this even when i gave it access
+
+---
+
+nothing has the camera on, but it still shows green light
+
+---
+
+it says camera on but im not shown
+
+---
+
+Camera unavailable: The request is not allowed by the user agent or the platform in the current context, possibly because the user denied permission.. Allow camera access and use http://localhost.
+
+---
+
+ok restart local host
+
+---
+
+'/Users/ashwinianantharaman/Desktop/Screenshot 2026-12-15 at 1.09.51 PM.png' this heads up shouldnt show in the chat. only mistakes should. heads up shoudl come as a pop up on the top of the screen. it doesnt need the voice dictating it
+
+---
+
+actiosn arnt being detected properly. you need to take evidence from the scribe notes and the hand tracking better. itliterally says in the transcription clues for the trnascription. I think rather than looking at both of the clues , running it through another llm command, and seeing if its close to the action, your actually just seeing if its word for word the same as the step in order to successully go to the next one. please fix this.
+
+---
+
+<pasted_content id="5454">
+The camera can't see a bag being opened. The scribe keeps saying "holding the chips bag, not opening it." Change the Sample Prep demo so step 3 is a big visible action:
+
+Change step 3 to "Take one chip out of the snack bag and hold it up." The bag will already be open. Update the PDF, the approved procedure (sample-prep-e4fb) and data/manual.txt to match. Update data/safety_notes.txt so the order mistake is "taking out the reagent (chip) before opening the solvent (water bottle)," then clear and reload the Cognee lab dataset.
+Add aliases for what the camera actually sees: Stacy's pita chips, chips bag, snack bag, chip, pita chip.
+Make the off-track check count "holding a chip," "taking a chip out" or "eating a chip" during step 2 as doing step 3 early (wrong_order), but NOT just holding the sealed bag.
+Test it with the transcript lines from my last session plus a fake line like "Pulling a pita chip out of the open bag" during step 2, and confirm it creates a wrong_order card.
+</pasted_content id="5454">
+
+
+
+<pasted_content id="5454">
+Mistakes are flagged about a minute late. Don't change the matcher logic broadly. For the demo:
+
+Set MISTAKE_CHECKS to 1 (one confident check creates the mistake card).
+Make sure the off-track scan flags a wrong_order on the FIRST sighting when the scribe shows a phone being held up or a photo being taken during step 2 (phone has no key words in common with the bottle step).
+Update data/safety_notes.txt with "recording results (photo) before running the experiment (opening the solvent)" as a common mistake, and reload the Cognee lab dataset.
+Add the "M" key backup if not done yet: it logs a wrong_order on the current step through the same card + Cognee path.
+Test with a replayed line "Holding up a phone to take a photo" during step 2 and tell me how many seconds until the card appears.
+</pasted_content id="5454">
+
+---
+
+can we replace the sample test with somethng that only has a water bottle, headphones, car keys, and an iphone
+
+---
+
+is there a way for you to catch actions better?
+
+---
+
+<pasted_content id="5454">
+Add a demo sign-in system with student and instructor roles. Keep everything that works now working. Commit in small pieces. Time box: stop at 3:15 and tell me what's done.
+
+1. Sign-in (no passwords)
+
+New sign-in screen as the first page: "Sign in to LabScribe" with a list of demo accounts to pick from: students ashwini, maya, jordan, and instructor "Dr. Lee". Label it "Demo sign-in. A real deployment would use school SSO."
+Store the signed-in user and role in a server-side session (signed cookie). No passwords, no secrets in code.
+Backend: every session, memory and record endpoint uses the signed-in user. Students can only see their own sessions and memories (return 403 otherwise). Instructors can see all students.
+Remove the name prompt when a session starts and use the signed-in student instead. Add a "Sign out" button and show the user's name in the top bar.
+
+2. Student experience
+
+Students see Live Session, Procedures (start only) and My Lab Records. Hide the Instructor page.
+Keep the per-student Cognee memory, heads-ups, memory panel and Lab Record memory cards as they are.
+
+3. Instructor dashboard (memory-powered)
+
+Roster: each student with number of sessions, number of remembered mistakes and a status badge ("Improving", "Repeat habit" or "New").
+Student detail: click a student to see their remembered mistakes grouped by step (from that student's Cognee memory), their sessions, and links to their Lab Records.
+Class insights from memory: a panel that runs cognee.recall across all students: which step trips up the most students and why, the most common habit, and one teaching suggestion. Show which memories it used.
+Mistakes by step chart: a simple bar per step showing how many students made a mistake there.
+Instructor note (agent action): on a student's detail page, the instructor can write a note for a specific step (e.g. "Open the solvent before recording results"). Save it into that student's Cognee memory. Next time the student reaches that step, the heads-up includes "Note from Dr. Lee: …"
+4. Sample data
+
+Seed sample memories for maya and jordan in their own Cognee datasets (sample data only), so the instructor view has a real class: e.g. maya made the photo-before-bottle mistake twice, jordan skipped safety gear once and then fixed it.
+
+5. Finish
+
+Rebuild the frontend, run the tests, commit and push. Then give me a 5-line demo script: sign in as ashwini → session with heads-up → sign out → sign in as Dr. Lee → class insights → leave a note → sign in as ashwini → the note appears in the heads-up.
+</pasted_content id="5454">
+
+---
+
+in the bacground I want you to push this entire repo slowly by slowly in a new branch. i dont want to look like this is old code. in the end both branches should be the exacts same
+
+---
+
+<task-notification>
+<task-id>bqm5a3elp</task-id>
+<tool-use-id>toolu_01Rond2EA2ikdo1yoQ128mX1</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-ashwinianantharaman-Desktop-labscribe-2-0/bbb49608-b29d-41f8-8e1e-8d1a37d8f274/tasks/bqm5a3elp.output</output-file>
+<status>completed</status>
+<summary>Background command "Seed sample Cognee memories for maya and jordan" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+feeling confused should come 5 seconds after a mistake was detected
+
+---
+
+feeling confused should come 5 seconds after a mistake was detected or a memory hint is given
