@@ -123,25 +123,26 @@ def sample_prep_step2(extra):
     return s, first_card, len(SP["step2_lines"])
 
 
-# the real run alone (holding the bottle, eating a cookie/food item, "no bottle or cap" lines): no card, still on step 2
+# the real run alone (holding the bottle, eating, "no bottle or cap" lines): no card, still on step 2
 s, first, n = sample_prep_step2([])
 assert not s["feedback"] and s["current"] == 1, ([f["what_went_wrong"] for f in s["feedback"]], s["current"])
-# a chip pulled out during step 2 -> wrong_order on the FIRST sighting, naming step 3
-s, first, n = sample_prep_step2(["Pulling a pita chip out of the open bag."])
+# picking up / holding the car keys during step 2 -> wrong_order on the FIRST sighting, naming step 3
+s, first, n = sample_prep_step2(["Picking up a set of car keys from the desk."])
 assert first == n and len(s["feedback"]) == 1, (first, n, s["feedback"])
 fb = s["feedback"][0]
 assert fb["mistake_type"] == "wrong_order" and fb["step"] == 2 and "step 3" in fb["what_went_wrong"], fb
 assert s["current"] == 1
-for line in ["Holding a chip up to the camera.", "Eating a chip from a bag of Stacy's Pita Chips held in her left hand."]:
+for line in ["Holding up car keys to the camera.", "Dangling a keychain from her right hand."]:
     s, first, n = sample_prep_step2([line])
     assert first == n and "step 3" in s["feedback"][0]["what_went_wrong"], (line, s["feedback"])
-# just the sealed bag -> NOT step 3
-for line in ["Holding the chips bag, not opening it.", "Holding up a Tracy's chips bag in the left hand, wrapper still closed.",
-             "Holding a bag of Stacy's pita chips."]:
+# keys just lying on the desk, or the iPhone's ring case -> NOT step 3
+for line in ["Car keys lying on the desk next to a water bottle.", "Wearing headphones; no keys in hand."]:
     s, first, n = sample_prep_step2([line, line])
     assert not s["feedback"], (line, [f["what_went_wrong"] for f in s["feedback"]])
+s, first, n = sample_prep_step2(["Holding a clear phone with a white ring case up toward the camera."])
+assert "step 4" in s["feedback"][0]["what_went_wrong"], s["feedback"]   # the phone (step 4), not the keys
 # a phone held up for a photo during step 2 -> wrong_order on the FIRST sighting, naming step 4
-for line in ["Holding up a phone to take a photo.", "Holding a phone up toward the camera with one hand."]:
+for line in ["Holding up an iPhone to take a photo.", "Holding a phone up toward the camera with one hand."]:
     s, first, n = sample_prep_step2([line])
     assert first == n and len(s["feedback"]) == 1 and "step 4" in s["feedback"][0]["what_went_wrong"], (line, s["feedback"])
 # the "M" key backup: same card path (wrong_order on the current step, voice event, no double card from off-track)

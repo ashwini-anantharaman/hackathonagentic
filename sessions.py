@@ -450,8 +450,8 @@ _GENERIC = {"table", "bench", "workspace", "camera", "hand", "hands", "area", "s
             "head", "ear", "ears", "face", "arm", "arms", "finger", "fingers", "eye", "eyes", "body", "back", "both"}
 _ALIASES = {"stuffed": {"plush", "teddy", "toy"}, "iphone": {"phone", "smartphone", "cellphone"}, "smartphone": {"phone"}, "specimen": {"stuffed", "animal", "toy"},
             "reagent": {"bottle"}, "beaker": {"cup", "glass"}, "headphone": {"headset", "earphone"},
-            # Sample Prep step 3: what the camera actually sees (the scribe once read "Stacy's" as "Tracy's")
-            "chip": {"pita", "stacy", "tracy", "snack"}, "snack": {"chip", "pita", "stacy", "tracy"}}
+            # Sample Prep step 3 (car keys): what the scribe may call them. Not "ring": the iPhone has a ring case.
+            "key": {"keychain", "keyring", "fob"}}
 
 
 def _key_words(step):
@@ -476,24 +476,16 @@ _ACTION_GROUPS = {
     "photo": ("photo", "picture", "photograph", "snap", "captur", "point", "aim", "camera at", "selfie",
               "phone up", "up a phone", "up the phone", "up her phone", "up his phone", "up their phone",
               "toward the camera", "towards the camera", "at the camera", "phone toward", "phone towards"),
-    # "Take one chip out of the snack bag and hold it up": a SINGLE chip out of the bag / held / eaten.
-    # Regex (_ACTION_REGEX), because "holding the chips bag" (sealed bag) must never count.
-    "chip_out": (),
     "pour": ("pour", "empty", "transfer", "dispens"),
     "stir": ("stir", "mix", "swirl"),
     "add": ("add", "drop", "squeez", "pour", "dispens"),
     "shake": ("shak",),
     "measure": ("measur", "ruler", "meter stick"),
     "handle": ("plac", "put", "set", "position", "hold", "pick", "lift", "mov", "carr", "grab", "bring", "rais",
-               "lower", "show", "present", "center", "centr", "replac", "pass"),
+               "lower", "show", "present", "center", "centr", "replac", "pass", "held", "dangl", "jingl", "swing", "wav"),
 }
-_ACTION_REGEX = {"chip_out": re.compile(
-    r"\b(eat|eats|eating|ate|chew|chewing|bit|bite|biting|munch\w*)\b"            # eating/biting (a chip)
-    r"|\b(a|one|single|the|another|small|pita)\s+(pale\s+|small\s+|single\s+)?(pita\s+)?chip\b(?!s)"   # "a pita chip"
-    r"|\bchip\s+(out|from|up)\b"                                                 # "chip out of the bag"
-    r"|\b(taking|takes|took|pulling|pulls|pulled|removing|removes)\s+(out\s+)?(a|one)\s+\w*\s*chip\b(?!s)")}
 # instruction words -> group (checked as phrases first, then single words)
-_STEP_PHRASES = {"take one chip out": "chip_out", "take a chip out": "chip_out", "put on": "wear", "take off": "remove", "screw the cap back": "close", "screw it back": "close",
+_STEP_PHRASES = {"put on": "wear", "take off": "remove", "screw the cap back": "close", "screw it back": "close",
                  "screw the cap on": "close", "take a photo": "photo", "take a picture": "photo", "turn around": "turn"}
 _STEP_VERBS = {"wear": "wear", "remove": "remove", "unscrew": "open", "twist": "open", "open": "open", "uncap": "open",
                "screw": "close", "close": "close", "tighten": "close", "tilt": "tilt", "tip": "tilt", "dispense": "tilt",
@@ -524,10 +516,6 @@ def _shows_action(groups, action_text):
     t = " " + re.sub(r"[^a-z ]+", " ", action_text.lower()) + " "
     words = t.split()
     for g in groups:
-        if g in _ACTION_REGEX:
-            if _ACTION_REGEX[g].search(t):
-                return True
-            continue
         for stem in _ACTION_GROUPS[g]:
             if " " in stem:
                 if f" {stem} " in t or f" {stem}" in t:

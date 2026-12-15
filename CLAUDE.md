@@ -195,7 +195,9 @@ after each one with test steps for the user.
   negated phrases (`sessions._affirmative`), as does off-track. Why: real runs ab5e04/cb9ad2 ticked "twist the bottle cap
   open" on "not yet twisting it open" and "mouth wide open; no bottle". Real frames: 9/9 (JUDGE_STEPS=false = old rule).
 - [x] Memory heads-up is a silent pop-up at the top of the Live screen (15 s, ✕), not spoken and not in the chat.
-- [x] Sample Prep step 3 = "Take one chip out of the snack bag and hold it up." (bag already open; the camera couldn't see
+- [x] Sample Prep items = headphones, water bottle, car keys, iPhone (2026-12-15, user). Step 3 = "Pick up the car keys and hold
+  them up.", step 4 = "...with your iPhone." Key aliases: key -> keychain/keyring/fob (NOT "ring": the iPhone has a ring case).
+  Handling verbs include held/dangling/jingling. Earlier version: step 3 = take a chip out of a snack bag (bag already open; the camera couldn't see
   a bag being opened). Cues/aliases: chip, pita chip, snack bag, chips bag, Stacy's (scribe misread "Tracy's"). Off-track
   group `chip_out` is a regex (`sessions._ACTION_REGEX`): a single chip out / held / eaten counts as step 3 early, the
   sealed bag never does. Photo group also counts "phone up", "toward the camera", selfie. MISTAKE_CHECKS=1 (env).

@@ -1,5 +1,5 @@
 {
- "note": "Real step-2 scribe lines from Sample Prep session ab5e04 (2026-12-15); procedure = current Sample Prep.",
+ "note": "Real step-2 scribe lines from Sample Prep session ab5e04 (2026-12-15); procedure = current Sample Prep (car keys, iPhone).",
  "procedure": {
   "title": "Sample Prep",
   "steps": [
@@ -32,15 +32,13 @@
    },
    {
     "section": "Procedure",
-    "instruction": "Take one chip out of the snack bag and hold it up.",
+    "instruction": "Pick up the car keys and hold them up.",
     "camera_checkable": true,
-    "expected_action": "A single chip taken out of the open snack bag and held up in the hand.",
+    "expected_action": "Car keys picked up off the desk and held up in the hand.",
     "visual_cues": [
-     "chip",
-     "pita chip",
-     "snack bag",
-     "chips bag",
-     "Stacy's pita chips"
+     "car keys",
+     "keys",
+     "key fob"
     ],
     "safety_critical": false,
     "required_ppe": [],
@@ -48,10 +46,11 @@
    },
    {
     "section": "Procedure",
-    "instruction": "Take a photo of your setup with your phone.",
+    "instruction": "Take a photo of your setup with your iPhone.",
     "camera_checkable": true,
-    "expected_action": "Phone held up photographing the bench setup.",
+    "expected_action": "iPhone held up as if taking a photo of the setup.",
     "visual_cues": [
+     "iphone",
      "phone"
     ],
     "safety_critical": false,
