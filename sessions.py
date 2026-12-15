@@ -24,6 +24,7 @@ import time
 import config
 import breakdown
 import matcher
+import memory
 import scribe
 import store
 from ingest import utc_timestamp
@@ -41,7 +42,7 @@ class SessionError(Exception):
     pass
 
 
-def start(procedure):
+def start(procedure, student=""):
     procedure = store.plain(procedure)   # DynamoDB Decimals -> int/float (Decimal dict keys broke every request)
     sid = secrets.token_hex(6)
     steps = procedure["steps"]
@@ -50,6 +51,8 @@ def start(procedure):
         "session_id": sid,
         "procedure_id": procedure["procedure_id"],
         "procedure": {"title": procedure["title"], "steps": steps},
+        "student": " ".join(str(student or "").split())[:40],   # Cognee memory is per student (memory.py)
+        "heads_ups": [],        # memory heads-ups shown this session: {step, voice, memory, safety, time}
         "started_at": utc_timestamp(now),
         "t0": now,
         "ended_at": None,
@@ -90,7 +93,41 @@ def start(procedure):
         s["coach_tip"] = {"step": steps[0]["number"], "text": PAPER_TIP, "time": utc_timestamp(now)}
     with _lock:
         _sessions[sid] = s
+    if steps:
+        _heads_up(s, steps[0])
     return s
+
+
+# ---------------- memory (Cognee, memory.py) ----------------
+def _remember(s, fb):
+    """A mistake card was just created: store it in the student's Cognee memory (background, never blocks)."""
+    if not s["student"]:
+        return
+    step = next((st for st in s["procedure"]["steps"] if st["number"] == fb["step"]), None)
+    if step:
+        memory.remember_mistake(s["student"], step, fb)
+
+
+def _heads_up(s, step):
+    """A new step just started: ONE background recall of this student's past mistakes on it. If memory has
+    something relevant, a heads_up event is queued (spoken + shown in the chat) - only if the student is
+    still on that step when the answer arrives."""
+    if not s["student"]:
+        return
+
+    def deliver(res):
+        if not s["busy"].acquire(timeout=10):
+            return
+        try:
+            if s["ended_at"] or current_step_number(s) != res["step"]:
+                return
+            item = {**res, "time": utc_timestamp()}
+            s["heads_ups"].append(item)
+            _say(s, "heads_up", res["voice"], step=res["step"], memory=res["memory"], safety=res["safety"])
+        finally:
+            s["busy"].release()
+
+    memory.heads_up(s["student"], step, deliver)
 
 
 def get(sid):
@@ -115,7 +152,7 @@ def _save(s, force=False):
     try:
         d = LOG_DIR / s["session_id"]
         d.mkdir(parents=True, exist_ok=True)
-        keep = ("session_id", "started_at", "ended_at", "procedure", "current", "steps_state", "feedback", "checks",
+        keep = ("session_id", "student", "heads_ups", "started_at", "ended_at", "procedure", "current", "steps_state", "feedback", "checks",
                 "transcript", "confused", "breakdown")
         data = {k: s.get(k) for k in keep}
         data["config"] = {"advance_mode": config.ADVANCE_MODE, "model": config.BEDROCK_MODEL_ID}
@@ -261,6 +298,7 @@ def _advance(s, now, evidence, method):
         nxt = s["steps_state"][s["current"]]
         nxt.update(status="current", started_elapsed=round(now - s["t0"], 1))
         nstep = steps[s["current"]]
+        _heads_up(s, nstep)
         paper = " This one's on paper: tap Mark step done when you're finished." if _is_paper(nstep) else ""
         if _is_paper(nstep):
             s["coach_tip"] = {"step": nstep["number"], "text": PAPER_TIP, "time": utc_timestamp(now)}
@@ -301,6 +339,7 @@ def apply_check(s, r, now):
                   "evidence": r["evidence"], "snapshot_id": _snapshot(s, r["evidence"], _window(s, now)),
                   "dismissed": False, "corrected": None}
             s["feedback"].append(fb)
+            _remember(s, fb)
             _say(s, "mistake", matcher.voice_for_mistake(r), feedback_id=fb["id"])
     else:
         s["mistake_streak"] = {"type": None, "count": 0}
@@ -518,6 +557,7 @@ def _check_off_track(s, now):
           "evidence": line["action"], "snapshot_id": _snapshot(s, line["action"], win),
           "dismissed": False, "corrected": None}
     s["feedback"].append(fb)
+    _remember(s, fb)
     _say(s, "mistake", f"Hold on — that looks like step {o['number']}. Let's finish step {c['number']} first: "
                        f"{c['instruction']}", feedback_id=fb["id"])
 

@@ -24,6 +24,7 @@ from pydantic import BaseModel
 import coach
 import config
 import ingest
+import memory
 import procedures
 import sessions
 import settings
@@ -40,6 +41,7 @@ MAX_TEXT_CHARS = 60_000
 @asynccontextmanager
 async def lifespan(app):
     settings.init()  # apply saved Settings-page values onto config
+    memory.warm_up()  # start the Cognee thread (slow import) now, not on the first mistake
     yield
 
 
@@ -207,6 +209,7 @@ def delete_procedure(procedure_id: str):
 # ---------- lab sessions + scribe (Phase B) ----------
 class SessionStart(BaseModel):
     procedure_id: str
+    student: str = ""   # Cognee memory is per student
 
 
 @app.post("/api/sessions")
@@ -217,7 +220,7 @@ def start_session(req: SessionStart):
         raise aws_error(e)
     if proc is None:
         raise HTTPException(404, "procedure not found")
-    return sessions.public(sessions.start(proc))
+    return sessions.public(sessions.start(proc, req.student))
 
 
 @app.get("/api/sessions")

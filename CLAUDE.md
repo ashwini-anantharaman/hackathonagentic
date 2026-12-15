@@ -175,6 +175,18 @@ after each one with test steps for the user.
   that step reset.
 - [x] Voice: ElevenLabs when ELEVENLABS_API_KEY is in .env (voice ELEVENLABS_VOICE_ID, default
   dmWfLQZJq7wNPv9WmtiM, model eleven_turbo_v2_5), cached; any ElevenLabs error -> Polly. `/api/health.voice`.
+- [x] No-AWS mode (2026-12-15, hackathon: workshop AWS credentials expired): MODEL_PROVIDER=anthropic sends every
+  Bedrock converse() call (scribe, matcher, finished/substep checks, ingestion, coach, breakdown) to the Anthropic API via
+  `anthropic_client.AnthropicConverse` (official SDK, claude-haiku-5-5, LLM_API_KEY; same prompts + JSON parsing; thinking
+  disabled - Haiku 5.5 thinks by default and used up small max_tokens; errors raised as botocore ClientError). config.NO_AWS
+  (MOCK_MODE or anthropic) -> pypdf, mock_data/ JSON storage, browser speech. Real: ingestion 6.6 s, scribe ~1 s/tick.
+- [x] Cognee memory (`memory.py`, hackathon requirement): student name asked at session start (window.prompt, remembered
+  in localStorage). Each mistake card -> cognee.remember("Student X made a <type> mistake on step N (...): ...") in dataset
+  student_<name> (background, ~12-17 s). Each new step -> ONE background cognee.recall over [student_<name>, lab] with a
+  NONE-or-"Heads up, last time you..." prompt; relevant -> `heads_up` event (spoken + amber chat bubble with the remembered
+  sentence from a CHUNKS recall). Ask LabScribe adds memory.ask() to the coach context. One background thread + event loop
+  (never blocks the scribe); CACHING=false (Cognee session memory mixed students). Tested across a restart: heads-up 8 s
+  into step 3; another student gets "no record". MEMORY=false disables.
 - [ ] **D. Safety + deviations**: before safety_critical steps, Bedrock vision checks required PPE;
   block advancing + "Put on <gear> before continuing." Log deviations (skipped, out of order,
   wrong action, PPE missing, mistakes) with snapshot to S3 + DynamoDB.

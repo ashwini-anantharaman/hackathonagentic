@@ -9,6 +9,7 @@ import re
 
 import config
 import matcher
+import memory
 
 SYSTEM_PROMPT = """You are LabScribe, a friendly lab partner coaching a student through a lab procedure in real \
 time. A camera scribe describes what the student is doing. Answer the student's question in 1-3 short sentences.
@@ -16,6 +17,9 @@ time. A camera scribe describes what the student is doing. Answer the student's 
 Rules:
 - Use the procedure and what the camera saw. Refer to step numbers. Never invent steps, amounts or safety rules
   that are not in the procedure; if the procedure doesn't say, say so and suggest asking the instructor.
+- You may also get "LabScribe's memory of this student's past sessions". Use it for questions about earlier \
+sessions ("what did I get wrong last time?") and to warn about repeated mistakes. If it is missing, say you don't \
+have a record of past sessions for them.
 - Be encouraging and practical, never harsh. Plain text only, no markdown, no lists."""
 
 MAX_QUESTION = 400
@@ -38,6 +42,9 @@ def answer(session, question):
         context += "\n\nAll steps are complete."
     if open_fb:
         context += "\n\nOpen feedback: " + " | ".join(f"{f['what_went_wrong']} {f['how_to_fix']}" for f in open_fb[-3:])
+    remembered = memory.ask(session.get("student", ""), question)
+    if remembered:
+        context += f"\n\nLabScribe's memory of this student's past sessions (Cognee): {remembered}"
     from aws_clients import bedrock
 
     resp = bedrock.converse(
