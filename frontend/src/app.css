@@ -295,7 +295,9 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .user-chip button { border: 0; background: transparent; color: #1f6f5c; font-size: 12px; cursor: pointer; text-decoration: underline; }
 .user-avatar { width: 28px; height: 28px; border-radius: 50%; background: #d8efeb; color: #1f6f5c; display: grid; place-items: center; font-weight: 700; flex: none; }
 .user-avatar.instructor { background: #e4e3f7; color: #4b46a3; }
-.sidebar.collapsed .user-chip div, .sidebar.collapsed .user-chip button { display: none; }
+.sidebar.collapsed .user-chip { flex-direction: column; gap: 4px; padding: 6px 2px; }
+.sidebar.collapsed .user-chip div { display: none; }
+.sidebar.collapsed .user-chip button { font-size: 10px; padding: 0; }
 .top-user { font-weight: 600; font-size: 13px; color: #24423b; }
 .signout-btn { border: 1px solid #dfe9e6; background: #fff; border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer; }
 .heads-up-pop .heads-up-note { display: block; margin-top: 6px; font-style: normal; font-weight: 600; color: #4b46a3; font-size: 13px; }
@@ -334,3 +336,11 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .note-form select { max-width: 320px; }
 .note-form input { flex: 1; min-width: 220px; padding: 8px 10px; border: 1px solid #dfe9e6; border-radius: 8px; }
 .muted { color: #6d7d79; font-size: 13px; }
+.instructor-page .ghost { border: 1px solid #dfe9e6; background: #fff; color: #1f6f5c; border-radius: 8px; padding: 6px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.instructor-page .ghost:disabled { opacity: 0.6; cursor: default; }
+.instructor-page .section-title { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+.instructor-page .section-title span { font-size: 10.5px; letter-spacing: 0.08em; color: #6d7d79; font-weight: 600; }
+.instructor-page .section-title h2 { font-size: 17px; margin: 2px 0 0; }
+.instructor-page .student-detail h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: #6d7d79; margin: 14px 0 4px; }
+.instructor-page .card { padding: 18px 20px; border-radius: 14px; }
+.instructor-page .roster-table td:first-child { display: flex; align-items: center; }

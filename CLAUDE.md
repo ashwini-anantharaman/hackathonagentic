@@ -204,6 +204,17 @@ after each one with test steps for the user.
   "M" key (`POST /api/sessions/{id}/mistake`, `sessions.log_mistake`): demo backup, logs a wrong_order card on the current
   step through the same card + voice + Cognee path. Tests: `test_data/sample_prep_ab5e04.json` (66 real step-2 lines).
   Real tick with the phone line: card in the same tick, 1.7-1.9 s (scribe + matcher + judge).
+- [x] Demo sign-in + roles (2026-12-15): `auth.py` (accounts ashwini, maya, jordan = students; dr-lee = instructor; no
+  passwords; HMAC-signed cookie, key = LABSCRIBE_SECRET or generated gitignored .session_secret). `main.py` middleware: every
+  /api call except auth/health/voice needs a user (401); students only reach their own sessions/memory (403), not
+  /api/instructor/*, can't upload/approve/delete procedures or PUT settings. Sessions take the signed-in student (no name
+  prompt). Ended sessions are read back from session_logs/ (`sessions.saved_sessions`, `owner`, `saved_snapshot`).
+  Instructor: `/api/instructor/roster` (sessions, remembered mistakes, status New / Improving / Repeat habit = same step+type
+  twice), `/api/memory/{student}` (Cognee `list_data`, parsed sentences), `/api/instructor/insights` (one Cognee recall per
+  student dataset + a Claude write-up from counted facts, returns the memories used), `/api/instructor/notes` (saved into the
+  student's dataset; the next heads-up on that step carries `note` "Note from Dr. Lee: ..."). Tested: 14 access checks,
+  insights 13 s, note in memory after 4 s, heads-up with the note 4 s into step 2. `demo/seed_memories.py` = SAMPLE memories
+  for maya (photo before bottle x2) and jordan (no headphones once, then fixed).
 - [ ] **D. Safety + deviations**: before safety_critical steps, Bedrock vision checks required PPE;
   block advancing + "Put on <gear> before continuing." Log deviations (skipped, out of order,
   wrong action, PPE missing, mistakes) with snapshot to S3 + DynamoDB.
