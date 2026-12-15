@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type FeedbackItem, type Health, type LabSession as Session, type ProcedureSummary } from "../api";
 import { hhmmss, mmss, pad2 } from "../format";
 import type { useLab } from "../lab";
@@ -148,6 +148,16 @@ export default function LabSession({ lab, health, openRecord, goProcedures, mute
 
         <CoachChat lab={lab} sess={sess} muted={muted} toggleVoice={toggleVoice} />
 
+        {lab.headsUp && running && step && lab.headsUp.step === step.number && now - lab.headsUp.at < 15000 && (
+          <div className="heads-up-pop" role="status">
+            <span aria-hidden>🧠</span>
+            <div>
+              <strong>{lab.headsUp.text}</strong>
+              {lab.headsUp.memory[0] && <small>From your last session: {lab.headsUp.memory[0].replace(/^Student \S+ made an? /, "")}</small>}
+            </div>
+            <button onClick={lab.dismissHeadsUp} aria-label="Dismiss">✕</button>
+          </div>
+        )}
         {toast && (
           <div className="success-toast immersive-toast">
             <span><Icon name="check" size={15} /></span>
@@ -163,11 +173,14 @@ export default function LabSession({ lab, health, openRecord, goProcedures, mute
 }
 
 function CameraFeed({ lab, running, mock, elapsed, confidence }: { lab: Lab; running: boolean; mock: boolean; elapsed: number; confidence: number | null }) {
-  const ref = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    if (ref.current) {
-      ref.current.srcObject = lab.stream;
-      if (lab.stream) ref.current.play().catch(() => {});
+  const ref = useRef<HTMLVideoElement | null>(null);
+  // Attach the stream whenever the <video> element mounts (not only when the stream changes): the element only exists
+  // in the "live" state, so an effect keyed on lab.stream could run before it mounted and leave it black.
+  const attach = useCallback((el: HTMLVideoElement | null) => {
+    ref.current = el;
+    if (el && el.srcObject !== lab.stream) {
+      el.srcObject = lab.stream;
+      if (lab.stream) el.play().catch(() => {});
     }
   }, [lab.stream]);
   const state = lab.starting ? "loading" : lab.stream ? "live" : mock && running ? "mock" : "error";
@@ -177,7 +190,7 @@ function CameraFeed({ lab, running, mock, elapsed, confidence }: { lab: Lab; run
     <div className={`camera-feed ${state === "mock" ? "error" : state}`}>
       {state === "live" && (
         <>
-          <video ref={ref} muted playsInline aria-label="Live bench camera" />
+          <video ref={attach} muted playsInline autoPlay aria-label="Live bench camera" />
           <div className="camera-vignette" />
           <HandOverlay videoRef={ref} />
           <div className={`camera-label ${running && lab.speaking ? "paused" : ""}`}><i /><span>{!running ? "CAMERA ON" : lab.speaking ? "SPEAKING · WATCHING FOR MISTAKES" : "AI WATCHING"}</span></div>

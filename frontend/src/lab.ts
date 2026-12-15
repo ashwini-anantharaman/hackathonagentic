@@ -22,6 +22,7 @@ export interface LabState {
   chat: ChatMessage[];
   asking: boolean;
   confusedOffer: number | null; // step number the "Feeling confused?" pop-up is asking about
+  headsUp: { step: number; text: string; memory: string[]; at: number } | null; // memory pop-up (top of screen, silent)
   speaking: boolean;            // LabScribe is talking: frames are sent "speaking" (mistakes only, no advancing)
 }
 
@@ -49,7 +50,7 @@ export function useLab(health: Health | null) {
   const streamRef = useRef<MediaStream | null>(null);
   const [s, setS] = useState<LabState>({
     stream: null, session: null, lines: [], lastMs: null, model: null, skipped: 0, scribeError: null, error: null, starting: false,
-    coach: null, chat: [], asking: false, confusedOffer: null, speaking: false,
+    coach: null, chat: [], asking: false, confusedOffer: null, headsUp: null, speaking: false,
   });
   // while LabScribe speaks, frames still go to the server marked speaking: it only watches for wrong moves then
   useEffect(() => onSpeaking((on) => setS((x) => ({ ...x, speaking: on }))), []);
@@ -65,18 +66,15 @@ export function useLab(health: Health | null) {
     void _t;
     sessionRef.current = { ...(sessionRef.current as LabSession), ...rest, transcript: [] };
     if (st.focus_terms) setFocusTerms(st.focus_terms.action, st.focus_terms.objects);
-    const evs = events ?? [];
+    // memory heads-ups are a silent pop-up at the top of the screen: not spoken, not in the chat
+    const hu = (events ?? []).filter((e) => e.type === "heads_up").pop();
+    if (hu) setTimeout(() => setS((x) => ({ ...x, headsUp: { step: hu.step ?? 0, text: hu.voice, memory: hu.memory ?? [], at: Date.now() } })), 0);
+    const evs = (events ?? []).filter((e) => e.type !== "heads_up");
     if (evs.length) speak(evs.map((e) => e.voice).join(" "));
     // chat log (chatbot only): corrections are shown as cards; no tips, no step chatter
     const msgs: Omit<ChatMessage, "id">[] = [];
     for (const e of evs) {
       if (e.type === "mistake" || e.type === "possible_skip") msgs.push({ from: "ai", text: e.voice, kind: "mistake", feedbackId: e.feedback_id });
-      // memory heads-up: what LabScribe remembered (Cognee) + the remembered sentence that caused it
-      if (e.type === "heads_up") {
-        const why = (e.memory ?? []).map((m) => `\n• ${m}`).join("");
-        msgs.push({ from: "ai", kind: "memory",
-          text: `🧠 ${e.voice}${why ? `\nFrom memory:${why}` : ""}${e.safety ? `\n${e.safety}` : ""}` });
-      }
     }
     const offer = evs.find((e) => e.type === "confused_offer");
     if (offer) setTimeout(() => setS((x) => ({ ...x, confusedOffer: offer.step ?? null })), 0);
@@ -156,8 +154,15 @@ export function useLab(health: Health | null) {
       const v = (video.current ||= document.createElement("video"));
       v.muted = true;
       v.playsInline = true;
+      // Safari (and sometimes Chrome) never resolves play() for a video that isn't in the page: the camera light
+      // came on but the UI sat on "Waiting for camera access" forever. Keep it in the DOM, invisible.
+      if (!v.isConnected) {
+        v.style.cssText = "position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none";
+        document.body.appendChild(v);
+      }
       v.srcObject = stream;
-      await v.play();
+      // the stream is live once getUserMedia returns; never let a stalled play() block the session
+      await Promise.race([v.play().catch(() => {}), new Promise((r) => setTimeout(r, 3000))]);
       ring.current = [];
       startHands(v); // MediaPipe hand tracking (optional: no-op if it can't load)
       streamRef.current = stream;
@@ -245,6 +250,7 @@ export function useLab(health: Health | null) {
       setS((x) => ({ ...x, asking: false }));
     }
   }, [pushChat]);
+  const dismissHeadsUp = useCallback(() => setS((x) => ({ ...x, headsUp: null })), []);
   const answerConfused = useCallback(async (yes: boolean) => {
     setS((x) => ({ ...x, confusedOffer: null }));
     const sess = sessionRef.current;
@@ -284,5 +290,5 @@ export function useLab(health: Health | null) {
 
   useEffect(() => () => s.stream?.getTracks().forEach((t) => t.stop()), []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  return { ...s, startCamera, stopCamera, startSession, endSession, closeSession, resync, markDone, undo, restartStep, dismiss, ask, answerConfused, substepDone, exitBreakdown };
+  return { ...s, startCamera, stopCamera, startSession, endSession, closeSession, resync, markDone, undo, restartStep, dismiss, ask, answerConfused, dismissHeadsUp, substepDone, exitBreakdown };
 }

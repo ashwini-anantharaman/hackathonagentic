@@ -254,3 +254,18 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .camera-label.paused i { background: #fbbf24 !important; box-shadow: 0 0 0 4px rgba(251, 191, 36, .25) !important; animation: none !important; }
 /* Cognee memory heads-up in the coach chat */
 .chat-messages .memory { white-space: pre-line; background: #fff7e6 !important; color: #6b4a00 !important; border-left: 3px solid #f0a500; }
+
+/* memory heads-up: silent pop-up at the top of the live screen (Cognee) */
+.heads-up-pop {
+  position: absolute; top: 72px; left: 50%; transform: translateX(-50%); z-index: 40;
+  width: min(560px, calc(100% - 48px)); display: flex; gap: 12px; align-items: flex-start;
+  padding: 12px 14px; border-radius: 12px; background: #fff8e6; color: #5a3d00;
+  border: 1px solid #f0c75e; box-shadow: 0 12px 28px rgba(60, 40, 0, 0.22);
+  animation: heads-up-in 0.25s ease-out;
+}
+.heads-up-pop > span { font-size: 20px; line-height: 1.2; }
+.heads-up-pop > div { flex: 1; min-width: 0; }
+.heads-up-pop strong { display: block; font-size: 14px; line-height: 1.35; }
+.heads-up-pop small { display: block; margin-top: 4px; font-size: 12px; line-height: 1.35; color: #7a5a14; }
+.heads-up-pop button { border: 0; background: transparent; color: #7a5a14; cursor: pointer; font-size: 14px; padding: 2px 4px; }
+@keyframes heads-up-in { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
