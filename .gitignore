@@ -11,3 +11,5 @@ audio_cache/
 settings.json
 frontend/node_modules/
 session_logs/
+.cognee_system/
+.cognee_data/
