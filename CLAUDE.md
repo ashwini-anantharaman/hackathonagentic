@@ -215,8 +215,8 @@ after each one with test steps for the user.
   twice), `/api/memory/{student}` (Cognee `list_data`, parsed sentences), `/api/instructor/insights` (one Cognee recall per
   student dataset + a Claude write-up from counted facts, returns the memories used), `/api/instructor/notes` (saved into the
   student's dataset; the next heads-up on that step carries `note` "Note from Dr. Lee: ..."). Tested: 14 access checks,
-  insights 13 s, note in memory after 4 s, heads-up with the note 4 s into step 2. `demo/seed_memories.py` = SAMPLE memories
-  for maya (photo before bottle x2) and jordan (no headphones once, then fixed).
+  insights 13 s, note in memory after 4 s, heads-up with the note 4 s into step 2. Seeded sample memories (maya, jordan)
+  and test notes were removed on request; the roster shows only real remembered mistakes.
 - [ ] **D. Safety + deviations**: before safety_critical steps, Bedrock vision checks required PPE;
   block advancing + "Put on <gear> before continuing." Log deviations (skipped, out of order,
   wrong action, PPE missing, mistakes) with snapshot to S3 + DynamoDB.
