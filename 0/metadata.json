@@ -1,0 +1,97 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01M9XSGJ8FNXASJ6A6Q6KRYXNN",
+  "session_id": "58a3d26e-240a-4d72-b75e-bae0401f085e",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-15T21:25:08.830788Z",
+  "branch": "main",
+  "checkpoints_count": 13,
+  "save_step_count": 14,
+  "files_touched": [
+    "frontend/src/app.css",
+    "frontend/src/lab.ts",
+    "frontend/src/pages/LabSession.tsx",
+    "static/app/assets/index-BL6cG3o0.css",
+    "static/app/assets/index-Bkvt5363.js",
+    "static/app/assets/index-Cnnf_4IU.css",
+    "static/app/assets/index-DBA2mOas.js",
+    "static/app/index.html"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-opus-5-5",
+  "turn_id": "70a13bd22802",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 118,
+    "cache_creation_tokens": 184488,
+    "cache_read_tokens": 14131770,
+    "output_tokens": 37519,
+    "api_call_count": 58
+  },
+  "session_token_usage": {
+    "input_tokens": 510,
+    "cache_creation_tokens": 484530,
+    "cache_read_tokens": 42007482,
+    "output_tokens": 140087,
+    "api_call_count": 235,
+    "subagent_tokens": {
+      "input_tokens": 10,
+      "cache_creation_tokens": 44163,
+      "cache_read_tokens": 80280,
+      "output_tokens": 3130,
+      "api_call_count": 5
+    },
+    "subagent_tokens_complete": true
+  },
+  "redaction": {
+    "replacements": 81,
+    "layers": {
+      "betterleaks": 10,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 52,
+      "credentialed_uri": 0,
+      "entropy": 27,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "skill_events_version": 1,
+  "skill_events": [
+    {
+      "id": "claude-skill-toolu_01RM8ujU6bNnYiXwHN81p5E2",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "claude-api"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "a996d7668929",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 1134,
+        "end": 1135,
+        "entry_ids": [
+          "af56f687-4972-4f6f-b9bc-22a7021d9e76"
+        ],
+        "tool_use_id": "toolu_01RM8ujU6bNnYiXwHN81p5E2"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_01RM8ujU6bNnYiXwHN81p5E2"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: claude-api",
+        "default_collapsed": true
+      }
+    }
+  ],
+  "session_metrics": {
+    "turn_count": 21
+  }
+}
