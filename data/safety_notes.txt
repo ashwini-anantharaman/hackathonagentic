@@ -1,6 +1,7 @@
 Safety notes: common student mistakes in "Sample Prep"
 
-- Starting without safety gear: students handle the water bottle or snack before putting on their safety gear (headphones) in step 1.
-- Opening the reagent before the solvent: the snack (reagent) is opened before the water bottle (solvent), so steps 2 and 3 are done out of order.
+- Starting without safety gear: students handle the water bottle or the snack bag before putting on their safety gear (headphones) in step 1.
+- Taking out the reagent before opening the solvent: students take out the reagent (a chip from the snack bag) before opening the solvent (twisting the water bottle cap open), so steps 2 and 3 are done out of order. Holding a chip, taking a chip out or eating a chip during step 2 is this mistake.
+- Recording results before running the experiment: students take the photo with their phone (step 4, recording results) before opening the solvent (step 2), so the record shows an experiment that has not been run yet.
 - Forgetting to record results: students skip the photo of their setup in step 4, so there is no record of the run.
 - Leaving the bottle open: the water bottle cap is not closed at the end (step 5).
