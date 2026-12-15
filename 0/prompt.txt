@@ -1,0 +1,18 @@
+<pasted_content id="5454">
+Read CLAUDE.md first. Goal: get LabScribe running live with no AWS, then add Cognee memory. Work in this order and commit small pieces.
+
+Part 1: run without AWS (time box: 45 min)
+
+Run python setup_aws.py --check. If AWS credentials work, skip to Part 2.
+If they're expired, add a MODEL_PROVIDER=anthropic option that sends all Bedrock text and vision calls (scribe, matcher, finished/substep checks, procedure ingestion, coach, breakdown) to the Anthropic API using claude-haiku-5-5 and the existing LLM_API_KEY in .env. Keep the same prompts and JSON parsing.
+Use the existing fallbacks for the rest: pypdf instead of Textract, local JSON storage instead of DynamoDB/S3, and browser speechSynthesis instead of Polly.
+Test with the demo manual and the live camera. If it isn't working by 12:45, stop and tell me, and we'll demo in MOCK_MODE instead.
+
+Part 2: Cognee memory (the hackathon requirement)
+
+Ask for a student name when a session starts.
+When a mistake card is created (sessions.py), call cognee.remember with a sentence like "Student ashwini made a wrong_order mistake on step 3 (Pour water): added dye before water." Tag it to that student.
+When a new step starts, call cognee.recall once in the background (don't block the scribe loop) with "What mistakes has <student> made on step N before, and what safety notes apply?" If relevant, send a "heads up" event that gets spoken ("Heads up, last time you added the dye before the water") and shown in the chat with the memory text that caused it.
+Make "Ask LabScribe" also use cognee.recall, so "what did I get wrong last time?" works.
+Test the fresh start: run as ashwini, make a mistake, stop the server, restart it, start a new session as ashwini, and confirm the heads-up appears before that step.
+</pasted_content id="5454">
